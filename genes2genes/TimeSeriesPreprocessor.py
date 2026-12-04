@@ -3,6 +3,7 @@ import seaborn as sb
 import pandas as pd
 import torch
 import multiprocessing
+from scipy.sparse import issparse
 from scipy.sparse import csr_matrix
 from sklearn.preprocessing import MinMaxScaler
 
@@ -25,7 +26,10 @@ class TrajectoryInterpolator:
         self.adaptive_kernel = adaptive_kernel
         self.k = raising_degree # the degree of stretch imposed for the window sizes from baseline kernel_WINDOW_SIZE  = 0.1
         
-        self.mat = csr_matrix(self.adata.X.todense().transpose())
+        if(issparse(self.adata.X)):
+            self.mat = csr_matrix(self.adata.X.todense().transpose())
+        else:
+            self.mat = csr_matrix(self.adata.X.transpose())
         self.N_PROCESSES = multiprocessing.cpu_count() 
         self.gene_list = self.adata.var_names
         
