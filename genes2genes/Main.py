@@ -226,15 +226,16 @@ class RefQueryAligner:
         self.adata_ref = adata_ref[:, gene_list] 
         self.adata_query = adata_query[:, gene_list]
         
-        if(isinstance(adata_ref.X, scipy.sparse.csr.csr_matrix) 
-           or isinstance(adata_ref.X,anndata._core.views.SparseCSCView)
-           or isinstance(adata_ref.X,scipy.sparse.csc.csc_matrix)):
+        # SparseCSCView removed in anndata v0.11.0
+        if(isinstance(adata_ref.X, anndata._core.views.SparseCSCMatrixView)
+           or isinstance(adata_ref.X, scipy.sparse.csr.csr_matrix)
+           or isinstance(adata_ref.X, scipy.sparse.csc.csc_matrix)):
             ref_mat = pd.DataFrame(adata_ref.X.todense()) 
         else:
             ref_mat = pd.DataFrame(adata_ref.X) 
-        if(isinstance(adata_query.X, scipy.sparse.csr.csr_matrix) 
-           or isinstance(adata_query.X,anndata._core.views.SparseCSCView)
-           or isinstance(adata_query.X,scipy.sparse.csc.csc_matrix)):
+        if(isinstance(adata_query.X, anndata._core.views.SparseCSCMatrixView)
+           or isinstance(adata_query.X, scipy.sparse.csr.csr_matrix)
+           or isinstance(adata_query.X, scipy.sparse.csc.csc_matrix)):
             query_mat = pd.DataFrame(adata_query.X.todense()) 
         else:
             query_mat = pd.DataFrame(adata_query.X)     
