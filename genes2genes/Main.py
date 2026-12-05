@@ -457,7 +457,7 @@ class RefQueryAligner:
                 
         print('Alignment completed! \u2705')
         
-    def get_stat_df(self, FIGSIZE=(10,4)):
+    def get_stat_df(self, dot_size=100, dot_alpha=0.6, FIGSIZE=(10,4)):
 
         opt_alignment_costs = [] 
         match_percentages =[] 
@@ -479,11 +479,10 @@ class RefQueryAligner:
         
         plt.subplots(1,2,figsize=(FIGSIZE[0], FIGSIZE[1]))
         plt.subplot(1,2,1)
-        print('Mean alignment similarity percentage (matched %): ')
-        print(round(np.mean(df['alignment_similarity_percentage']),4)*100,'%' )
+        print('Mean alignment similarity percentage (matched %): ',
+              round(np.mean(df['alignment_similarity_percentage']),4)*100,'%' )
         temp = np.asarray([x*100 for x in df['alignment_similarity_percentage']]) 
-        p = sb.kdeplot(temp, fill=True,label='Alignment Similarity %')
-        plt.xlabel('Alignment Similarity Percentage')
+        p = sb.kdeplot(temp, linewidth=1.5, fill=True, label='Alignment Similarity %')
         plt.xlim([0,100])
         p.set_yticklabels(p.get_yticks(), size = 12)
         p.set_xticklabels(p.get_xticks(), size = 12)
@@ -491,7 +490,7 @@ class RefQueryAligner:
         plt.ylabel('Density', fontsize='12')
 
         plt.subplot(1,2,2)
-        VisualUtils.plot_alignmentSim_vs_optCost(df)
+        VisualUtils.plot_alignmentSim_vs_optCost(df, dot_size=dot_size, dot_alpha=dot_alpha)
         
         return df
         

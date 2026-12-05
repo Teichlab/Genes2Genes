@@ -187,25 +187,27 @@ def plotTimeSeriesAlignment(gene, aligner):
             plt.plot(x_vals, y_vals, color='black', linestyle='dashed', linewidth=1.5)
 
 
-def plot_alignmentSim_vs_l2fc(x):
-    ax=sb.scatterplot(x=x['l2fc'],y=x['alignment_similarity_percentage']*100,s=120, legend=False, hue =x['alignment_similarity_percentage'] ,
-                   palette=sb.diverging_palette(0, 255, s=150, as_cmap=True),edgecolor='k',linewidth=0.3)
-    plt.yticks(fontsize=15)
-    plt.xticks(fontsize=15)
-    plt.ylabel('Alignment Similarity %', fontsize=15, fontweight='bold')
-    plt.xlabel('Log2 fold change of mean expression', fontsize = 15, fontweight='bold')
+def plot_alignmentSim_vs_l2fc(x, dot_size=100, dot_alpha=0.6):
+    ax=sb.scatterplot(x=x['l2fc'], y=x['alignment_similarity_percentage']*100, s=dot_size, alpha=dot_alpha,
+                      legend=False, hue =x['alignment_similarity_percentage'],
+                      palette=sb.diverging_palette(0, 255, s=150, as_cmap=True), edgecolor='k', linewidth=0.3)
+    plt.yticks(fontsize=12)
+    plt.xticks(fontsize=12)
+    plt.ylabel('Alignment Similarity %', fontsize=12)
+    plt.xlabel('Log2 fold change of mean expression', fontsize=12)
     plt.grid(False)
     plt.axhline(50, color='black')
     plt.axvline(0, color='black', linestyle='dashed')
 
 
-def plot_alignmentSim_vs_optCost(x, opt_cost_cut=0):
-    sb.scatterplot(x=x['opt_alignment_cost'],y=x['alignment_similarity_percentage']*100,s=120, legend=False, hue =x['alignment_similarity_percentage'] ,
-                   palette=sb.diverging_palette(0, 255, s=150, as_cmap=True),edgecolor='k',linewidth=0.3)
-    plt.yticks(fontsize=15)
-    plt.xticks(fontsize=15)
-    plt.ylabel('Alignment Similarity %', fontsize=15, fontweight='bold')
-    plt.xlabel('Optimal alignment cost (nits)', fontsize = 15, fontweight='bold')
+def plot_alignmentSim_vs_optCost(x, opt_cost_cut=0, dot_size=100, dot_alpha=0.6):
+    sb.scatterplot(x=x['opt_alignment_cost'], y=x['alignment_similarity_percentage']*100, s=dot_size, alpha=dot_alpha,
+                   legend=False, hue =x['alignment_similarity_percentage'],
+                   palette=sb.diverging_palette(0, 255, s=150, as_cmap=True), edgecolor='k', linewidth=0.3)
+    plt.yticks(fontsize=12)
+    plt.xticks(fontsize=12)
+    plt.ylabel('Alignment Similarity %', fontsize=12)
+    plt.xlabel('Optimal alignment cost (nits)', fontsize=12)
     plt.grid(False)
     plt.axhline(50, color='black')
     plt.axvline(opt_cost_cut, color='black', linestyle='dashed')
