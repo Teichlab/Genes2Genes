@@ -425,10 +425,10 @@ def plot_heatmaps(mat_ref, mat_query, GENE_LIST, pathway_name, cluster=False, FI
     if(write_file):
         plt.savefig(pathway_name+'_heatmap.png', bbox_inches='tight')
     plt.show()
-    
-def plot_pseudotime_dists_with_interpolation_points(adata_ref, adata_query, n_bins):
 
-    plt.figure(figsize=(4,3))
+def plot_pseudotime_dists_with_interpolation_points(adata_ref, adata_query, n_bins, FIGSIZE=(4,3)):
+
+    plt.figure(figsize=(FIGSIZE[0], FIGSIZE[1]))
     sb.kdeplot(adata_ref.obs.time, fill=True, color='forestgreen')
     sb.kdeplot(adata_query.obs.time, fill=True, color='midnightblue')
     vlines = np.linspace(0,1,n_bins)
