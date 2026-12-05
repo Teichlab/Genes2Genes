@@ -15,7 +15,7 @@ vega_20 = ['#1f77b4', '#aec7e8', '#ff7f0e', '#ffbb78', '#2ca02c', '#98df8a', '#d
             '#ff9896', '#9467bd', '#c5b0d5', '#8c564b', '#c49c94', '#e377c2', '#f7b6d2',
             '#7f7f7f', '#c7c7c7', '#bcbd22', '#dbdb8d', '#17becf', '#9edae5',]
 
-def plot_celltype_barplot(adata, n_bins, annotation_colname, joint_cmap, plot_cell_counts = False, legend=False, time_colname='time'):
+def plot_celltype_barplot(adata, n_bins, annotation_colname, joint_cmap, plot_cell_counts = False, legend=False, time_colname='time', FIGSIZE=(9,1)):
 
         if(plot_cell_counts):
             normalize = False
@@ -33,10 +33,10 @@ def plot_celltype_barplot(adata, n_bins, annotation_colname, joint_cmap, plot_ce
         for i in missing_ids:
             tmp[i] = np.zeros(tmp.shape[0])
         tmp = tmp[sorted(tmp.columns)]
-        tmp = tmp.T.plot(kind='bar', stacked=True,color=joint_cmap,grid = False, legend=False, width=0.7,align='edge',figsize=(9,1))
+        tmp = tmp.T.plot(kind='bar', stacked=True,color=joint_cmap,grid = False, legend=False, width=0.7,align='edge',figsize=(FIGSIZE[0],FIGSIZE[1]))
         
-        if(legend):    
-            tmp.legend(title='Cell-type annotations', bbox_to_anchor=(1.5, 1.02),loc='upper right')
+        if(legend):
+            tmp.legend(title='Cell-type annotations', bbox_to_anchor=(1.05, 1), loc='upper left', borderaxespad=0)
         plt.axis('off')
 
     
