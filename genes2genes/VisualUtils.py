@@ -212,8 +212,8 @@ def plot_alignmentSim_vs_optCost(x, opt_cost_cut=0):
     plt.tight_layout()
 
 
-def plot_alignment_path_on_given_matrix(mat, paths, cmap='viridis'):
-        fig,ax = plt.subplots(1,1, figsize=(7,7))
+def plot_alignment_path_on_given_matrix(mat, paths, cmap='viridis', FIGSIZE=(7,7)):
+        fig,ax = plt.subplots(1,1, figsize=(FIGSIZE[0], FIGSIZE[1]))
         sb.heatmap(mat, square=True,  cmap='viridis', ax=ax, cbar=True)  
         for path in paths: 
             path_x = [p[0]+0.5 for p in path]

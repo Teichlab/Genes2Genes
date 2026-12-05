@@ -496,20 +496,20 @@ class RefQueryAligner:
         return df
         
         
-    def get_aggregate_alignment(self):
+    def get_aggregate_alignment(self, FIGSIZE=(7,7)):
         average_alignment, alignment_path =  ClusterUtils.get_cluster_average_alignments(self, self.gene_list)
         mat = ClusterUtils.get_pairwise_match_count_mat(self, self.gene_list )
         print('Average Alignment: ', VisualUtils.color_al_str(average_alignment), '(cell-level)')
         print('% similarity:', np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2))
         self.average_alignment = average_alignment
-        VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat)
+        VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat, FIGSIZE=(FIGSIZE[0], FIGSIZE[1]))
         
-    def get_aggregate_alignment_for_subset(self, gene_subset):
+    def get_aggregate_alignment_for_subset(self, gene_subset, FIGSIZE=(7,7)):
         average_alignment, alignment_path =  ClusterUtils.get_cluster_average_alignments(self, gene_subset)
         mat = ClusterUtils.get_pairwise_match_count_mat(self, gene_subset )
         print('Average Alignment: ', VisualUtils.color_al_str(average_alignment), '(cell-level)')
         print('% similarity:', np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2))
-        VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat)
+        VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat, FIGSIZE=(FIGSIZE[0], FIGSIZE[1]))
    
     def show_cluster_alignment_strings(self,cluster_id):
         for i in range(len(self.cluster_ids)):
