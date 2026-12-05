@@ -1,3 +1,4 @@
+import regex
 import gseapy as gp
 from gseapy import barplot, dotplot
 import numpy as np
@@ -102,6 +103,7 @@ def get_pathway_alignment_stat(aligner, GENE_LIST, pathway_name, cluster=False, 
     average_alignment, alignment_path =  ClusterUtils.get_cluster_average_alignments(aligner, GENE_LIST)
     mat = ClusterUtils.get_pairwise_match_count_mat(aligner,GENE_LIST )
     print('Average Alignment: ', VisualUtils.color_al_str(average_alignment), '(cell-level)')
+    print('% similarity:', np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2))
     print('- Plotting average alignment path')
     VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat) 
     VisualUtils.plot_mean_trend_heatmaps(aligner,GENE_LIST, pathway_name, cluster=cluster, FIGSIZE=FIGSIZE) 
