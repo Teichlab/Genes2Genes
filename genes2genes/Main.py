@@ -457,7 +457,7 @@ class RefQueryAligner:
                 
         print('Alignment completed! \u2705')
         
-    def get_stat_df(self):
+    def get_stat_df(self, FIGSIZE=(10,4)):
 
         opt_alignment_costs = [] 
         match_percentages =[] 
@@ -477,7 +477,7 @@ class RefQueryAligner:
         df['abs_l2fc'] = np.abs(df['l2fc']) 
         df = df.sort_values(['alignment_similarity_percentage','abs_l2fc'],ascending=[True, False])
         
-        plt.subplots(1,2,figsize=(10,4))
+        plt.subplots(1,2,figsize=(FIGSIZE[0], FIGSIZE[1]))
         plt.subplot(1,2,1)
         print('Mean alignment similarity percentage (matched %): ')
         print(round(np.mean(df['alignment_similarity_percentage']),4)*100,'%' )
