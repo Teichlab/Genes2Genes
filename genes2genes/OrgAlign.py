@@ -747,8 +747,8 @@ class AlignmentLandscape:
                 self.L_matrix_states[i,j] = np.argmin(temp) 
                 
         
-    def plot_alignment_landscape(self): # pass alignment path coordinates
-        fig, ax = plt.subplots(figsize=(5, 5))
+    def plot_alignment_landscape(self, FIGSIZE=(5,5)): # pass alignment path coordinates
+        fig, ax = plt.subplots(figsize=(FIGSIZE[0], FIGSIZE[1]))
         ax = sb.heatmap(self.L_matrix, square=True,  cmap="jet", ax=ax)
         path_x = [p[0]+0.5 for p in self.alignment_path]
         path_y = [p[1]+0.5 for p in self.alignment_path]
