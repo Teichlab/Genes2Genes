@@ -214,7 +214,7 @@ def plot_alignmentSim_vs_optCost(x, opt_cost_cut=0, dot_size=100, dot_alpha=0.6)
     plt.tight_layout()
 
 
-def plot_alignment_path_on_given_matrix(mat, paths, cmap='viridis', FIGSIZE=(7,7)):
+def plot_alignment_path_on_given_matrix(mat, paths, cmap='viridis', title=None, FIGSIZE=(7,7)):
         fig,ax = plt.subplots(1,1, figsize=(FIGSIZE[0], FIGSIZE[1]))
         sb.heatmap(mat, square=True,  cmap='viridis', ax=ax, cbar=True)  
         for path in paths: 
@@ -223,8 +223,12 @@ def plot_alignment_path_on_given_matrix(mat, paths, cmap='viridis', FIGSIZE=(7,7
             ax.plot(path_y, path_x, color='white', linewidth=6)
         plt.xlabel("Reference",fontweight='bold')
         plt.ylabel("Query",fontweight='bold')
-        ax.xaxis.tick_top() # x axis on top
-        ax.xaxis.set_label_position('top')
+        if(title is None):
+            ax.xaxis.tick_top() # x axis on top
+            ax.xaxis.set_label_position('top')
+        else:
+            plt.title(title)
+
 
 def plot_distmap_with_clusters(aligner, cmap=None, vmin = 0.0, vmax = 1.0, genes2highlight=None):
     
