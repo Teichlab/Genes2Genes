@@ -161,7 +161,7 @@ def run_clustering(aligner, metric,DIST_THRESHOLD=0.2, experiment_mode=False):
         
 
 # plotting function of all gene alignment paths grouped by clusters
-def visualise_clusters(aligner, n_cols = 5, figsize= (10,6)): 
+def visualise_clusters(aligner, n_cols = 5, FIGSIZE = None):
     
         print('Cluster ID | Number of genes in the cluster')
     
@@ -170,11 +170,19 @@ def visualise_clusters(aligner, n_cols = 5, figsize= (10,6)):
         cluster_map = aligner.gene_clusters
         n_clusters = len(cluster_map.keys())
 
+        # make sure n_cols is not larger than n_clusters
+        if(n_cols > n_clusters):
+            n_cols = n_clusters
+
         S_len = alignments[0].fwd_DP.S_len
         T_len = alignments[0].fwd_DP.T_len 
         unique_cluster_ids = cluster_map.keys() #np.unique(cluster_ids)
-        n_rows = int(np.ceil(n_clusters/n_cols)) 
-        fig, axs = plt.subplots(n_rows,n_cols, figsize = (12,n_rows*3)) # custom -- only for 20 clusters -- TODO change later
+        n_rows = int(np.ceil(n_clusters/n_cols))
+
+        if(FIGSIZE is None):
+            FIGSIZE = (12, n_rows*3)
+
+        fig, axs = plt.subplots(n_rows, n_cols, figsize = (FIGSIZE[0], FIGSIZE[1]))
         axs = axs.flatten() 
         i = 0; k=1
 
