@@ -41,7 +41,7 @@ def plot_celltype_barplot(adata, n_bins, annotation_colname, joint_cmap, plot_ce
         plt.axis('off')
 
     
-def visualize_gene_alignment(alignment, adata_ref, adata_query, annotation_colname, cmap=None):
+def visualize_gene_alignment(alignment, adata_ref, adata_query, annotation_colname, cmap=None, annotation_title='cell type compositions'):
 
             if(isinstance(alignment,Main.AligmentObj )):
                 alignment = alignment.alignment_str
@@ -88,8 +88,8 @@ def visualize_gene_alignment(alignment, adata_ref, adata_query, annotation_colna
             set_grid_off(ax1); set_grid_off(ax2); set_grid_off(ax3); 
             ax1.set_ylabel('Ref', rotation=90)
             ax3.set_ylabel('Query',rotation=90)
-            fig.text(0.5, -0.05, 'Pseudotime bins with cell type composition', ha='center')
-            ax1.set_title('Alignment w.r.t cell type compositions')
+            fig.text(0.5, -0.05, 'Pseudotime bins with ' + annotation_title, ha='center')
+            ax1.set_title('Alignment w.r.t ' + annotation_title)
 
 
 def get_matched_time_points(alignment_str):
@@ -364,8 +364,9 @@ def plot_any_legend(text2color_map):
     ax.legend(handles=legend_patches, loc='center')
     ax.axis('off'); ax.set_xticks([]); ax.set_yticks([]); 
 
-def show_gene_alignment(gene, aligner,  adata_ref, adata_query, annotation_colname, cmap=None):
-    visualize_gene_alignment(aligner.results_map[gene].alignment_str,  adata_ref, adata_query, annotation_colname, cmap=cmap)
+def show_gene_alignment(gene, aligner,  adata_ref, adata_query, annotation_colname, cmap=None, annotation_title='cell type compositions'):
+    visualize_gene_alignment(aligner.results_map[gene].alignment_str,  adata_ref, adata_query, annotation_colname, cmap=cmap,
+                             annotation_title=annotation_title)
     plotTimeSeries(gene, aligner, plot_cells=True)
     aligner.results_map[gene].alignment_str
     print(color_al_str(aligner.results_map[gene].alignment_str)) 
