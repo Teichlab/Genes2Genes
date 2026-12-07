@@ -41,14 +41,15 @@ def plot_celltype_barplot(adata, n_bins, annotation_colname, joint_cmap, plot_ce
         plt.axis('off')
 
     
-def visualize_gene_alignment(alignment, adata_ref, adata_query, annotation_colname, cmap=None, annotation_title='cell type compositions'):
+def visualize_gene_alignment(alignment, adata_ref, adata_query, annotation_colname, cmap=None, annotation_title='cell type compositions',
+                             FIGSIZE=(4,2)):
 
             if(isinstance(alignment,Main.AligmentObj )):
                 alignment = alignment.alignment_str
 
             matched_points_S, matched_points_T = get_matched_time_points(alignment)
 
-            fig = plt.figure(figsize=(4,2))
+            fig = plt.figure(figsize=(FIGSIZE[0], FIGSIZE[1]))
             heights = [1, 1, 1] 
             gs = plt.GridSpec(3, 1, height_ratios=heights)
             ax1 = fig.add_subplot(gs[0, 0])
@@ -147,10 +148,10 @@ def get_matched_time_points(alignment_str):
         return matched_points_S, matched_points_T
     
 
-def plotTimeSeries(gene, aligner, plot_cells = False, plot_mean_trend= False):
+def plotTimeSeries(gene, aligner, plot_cells = False, plot_mean_trend= False, FIGSIZE=(15,3)):
     
         al_obj = aligner.results_map[gene]
-        plt.subplots(1,3,figsize=(15,3))
+        plt.subplots(1,3,figsize=(FIGSIZE[0], FIGSIZE[1]))
         plt.subplot(1,3,1)
         plotTimeSeriesAlignment(gene, aligner) 
         plt.subplot(1,3,2)
