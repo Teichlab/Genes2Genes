@@ -147,7 +147,8 @@ def run_clustering(aligner, metric,DIST_THRESHOLD=0.2, experiment_mode=False):
     else:
         print('run agglomerative clustering | distance threshold =', np.round(DIST_THRESHOLD,2) )
         gene_clusters, cluster_ids, silhouette_score, silhouette_score_samples, n_small_cluster  = run_agglomerative_clustering(E, aligner.gene_list, DIST_THRESHOLD)
-        print('silhouette_score: ', silhouette_score)
+        print('Silhouette score: ', silhouette_score)
+        print('Number of clusters:', len(gene_clusters))
         aligner.cluster_ids = cluster_ids
         aligner.gene_clusters = gene_clusters 
         aligner.DistMat = pd.DataFrame(E)
