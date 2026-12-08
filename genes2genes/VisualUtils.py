@@ -421,7 +421,7 @@ def plot_heatmaps(mat_ref, mat_query, GENE_LIST, pathway_name, cluster=False, FI
     else:
         df=mat_ref
     
-    plt.subplots(1,2) #8,14/7 ******************************************************
+    plt.subplots(1,2,figsize=(FIGSIZE[0], FIGSIZE[1])) #8,14/7 ******************************************************
     max_val = np.max([np.max(mat_ref),np.max(mat_query)]) 
     min_val = np.min([np.min(mat_ref),np.min(mat_query)]) 
     plt.subplot(1,2,1)
