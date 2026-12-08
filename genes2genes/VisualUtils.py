@@ -417,9 +417,9 @@ def plot_heatmaps(mat_ref, mat_query, GENE_LIST, pathway_name, cluster=False, FI
         gene_order = g.dendrogram_row.reordered_ind
         df = pd.DataFrame(g.data2d) 
         df.index = GENE_LIST[gene_order]
+        plt.close(g.fig)
     else:
         df=mat_ref
-    plt.close()
     
     plt.subplots(1,2) #8,14/7 ******************************************************
     max_val = np.max([np.max(mat_ref),np.max(mat_query)]) 
