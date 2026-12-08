@@ -124,7 +124,6 @@ def run_clustering(aligner, metric,DIST_THRESHOLD=0.2, experiment_mode=False):
             n_small_clusters.append(n_small_cluster)
             eval_dists.append(D_THRESH)
         print('-- Cluster diagnostic plots')
-        plt.rcParams.update({'font.size': 14})
         plt.subplots(1,3,figsize=(10,5))
         plt.subplot(1,3,1)
         sb.lineplot(x=eval_dists, y=scores, color = 'blue', marker='o') 
