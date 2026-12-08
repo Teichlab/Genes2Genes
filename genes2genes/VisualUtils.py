@@ -231,7 +231,9 @@ def plot_alignment_path_on_given_matrix(mat, paths, cmap='viridis', title=None, 
             plt.title(title)
 
 
-def plot_distmap_with_clusters(aligner, cmap=None, vmin = 0.0, vmax = 1.0, genes2highlight=None):
+def plot_distmap_with_clusters(aligner, cmap=None, vmin = 0.0, vmax = 1.0, genes2highlight=None,
+                               subplots_left=None, subplots_bottom=None, subplots_right=None, subplots_top=None,
+                               cbar_pos=(1.05, 0.54, 0.02, 0.25), FIGSIZE=(10,10)):
     
     godsnot_64 = [
     # "#000000",  # remove the black, as often, we have black colored annotation, 
@@ -281,9 +283,11 @@ def plot_distmap_with_clusters(aligner, cmap=None, vmin = 0.0, vmax = 1.0, genes
     rcolors = pd.Series(temp['cluster_id']).map(x)
     rcolors.name = ''
     x = aligner.DistMat[cluster_ordered_genes].loc[cluster_ordered_genes]   
-    p = sb.clustermap(x.reset_index(drop=True), cmap='viridis', 
-                      square=True, row_cluster=False, col_cluster=False, row_colors=rcolors, figsize=(10,10), xticklabels=False,
-                      cbar_pos=(1.05, 0.54, 0.02, 0.25))
+    p = sb.clustermap(x.reset_index(drop=True), cmap='viridis',
+                      square=True, row_cluster=False, col_cluster=False, row_colors=rcolors,
+                      dendrogram_ratio=(0.2, 0.01), figsize=(FIGSIZE[0], FIGSIZE[1]), xticklabels=False)
+    p.fig.subplots_adjust(left=subplots_left, bottom=subplots_bottom, right=subplots_right, top=subplots_top)
+    p.ax_cbar.set_position(pos=cbar_pos)
     if(genes2highlight is None):
         gene_labels = []
         for tick_label in p.ax_heatmap.axes.get_yticklabels():
