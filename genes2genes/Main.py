@@ -484,10 +484,8 @@ class RefQueryAligner:
         temp = np.asarray([x*100 for x in df['alignment_similarity_percentage']]) 
         p = sb.kdeplot(temp, linewidth=1.5, fill=True, label='Alignment Similarity %')
         plt.xlim([0,100])
-        p.set_yticklabels(p.get_yticks(), size = 12)
-        p.set_xticklabels(p.get_xticks(), size = 12)
-        plt.xlabel('Alignment similarity percentage', fontsize='12')
-        plt.ylabel('Density', fontsize='12')
+        plt.xlabel('Alignment similarity percentage')
+        plt.ylabel('Density')
 
         plt.subplot(1,2,2)
         VisualUtils.plot_alignmentSim_vs_optCost(df, dot_size=dot_size, dot_alpha=dot_alpha)
