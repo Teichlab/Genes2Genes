@@ -505,12 +505,19 @@ class RefQueryAligner:
     def get_aggregate_alignment_for_subset(self, gene_subset, subset_name=None, FIGSIZE=(7,7)):
         average_alignment, alignment_path =  ClusterUtils.get_cluster_average_alignments(self, gene_subset)
         mat = ClusterUtils.get_pairwise_match_count_mat(self, gene_subset )
-        print('Average Alignment: ', VisualUtils.color_al_str(average_alignment), '(cell-level)')
-        print('% similarity:', np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2))
+
         if(subset_name is None):
             title='Matched gene counts'
+            msg1='Average Alignment:'
+            msg2='% similarity:'
         else:
             title='Matched gene counts ('+subset_name+')'
+            print('On subset:', subset_name)
+            msg1='- Average Alignment:'
+            msg2='- % similarity:'
+
+        print(msg1, VisualUtils.color_al_str(average_alignment), '(cell-level)')
+        print(msg2, np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2))
         VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat, title=title,
                                                         FIGSIZE=(FIGSIZE[0], FIGSIZE[1]))
    
