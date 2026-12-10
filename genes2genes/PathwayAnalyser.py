@@ -85,7 +85,7 @@ def run_cluster_overrepresentation_analysis(aligner):
     print(tabulate(results,  headers=['cluster_id','n_genes', 'Cluster genes', 'Pathways','Pathway genes','Source'],tablefmt="grid",maxcolwidths=[3, 3, 3,30,40,40,10])) 
 
 
-def get_pathway_alignment_stat(aligner, GENE_LIST, pathway_name, cluster=False, FIGSIZE_path=(7,7), FIGSIZE_trend=(14,7)):
+def get_pathway_alignment_stat(aligner, GENE_LIST, pathway_name, cluster=False, FIGSIZE_path=(7,7), FIGSIZE_trend=(7,7)):
     
     print('Gene set: ======= ', pathway_name)
     perct_A = []

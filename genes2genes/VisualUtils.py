@@ -6,6 +6,7 @@ from scipy.stats import zscore
 import matplotlib.colors as mcolors
 import matplotlib
 import matplotlib.patches as mpatches
+from mpl_toolkits.axes_grid1.axes_divider import make_axes_locatable
 import regex
 
 from . import Main
@@ -376,7 +377,7 @@ def show_gene_alignment(gene, aligner,  adata_ref, adata_query, annotation_colna
 
     
 # smoothened/interpolated mean trends + Z normalisation 
-def plot_mean_trend_heatmaps(aligner, GENE_LIST, pathway_name, cluster=False, FIGSIZE=(14,7)):
+def plot_mean_trend_heatmaps(aligner, GENE_LIST, pathway_name, cluster=False, FIGSIZE=(7,7)):
     S_mat = []
     T_mat = []
     S_zmat = []
@@ -406,7 +407,7 @@ def plot_mean_trend_heatmaps(aligner, GENE_LIST, pathway_name, cluster=False, FI
     print('- Plotting z-normalised interpolated mean trends')
     plot_heatmaps(S_zmat, T_zmat, GENE_LIST, pathway_name,cluster=cluster, FIGSIZE=FIGSIZE)
 
-def plot_heatmaps(mat_ref, mat_query, GENE_LIST, pathway_name, cluster=False, FIGSIZE=(14,7), write_file=False):
+def plot_heatmaps(mat_ref, mat_query, GENE_LIST, pathway_name, cluster=False, FIGSIZE=(7,7), write_file=False):
     
     if(cluster):
         g=sb.clustermap(mat_ref, figsize=(0.4,0.4), col_cluster=False, cbar_pos=None) 
@@ -414,23 +415,40 @@ def plot_heatmaps(mat_ref, mat_query, GENE_LIST, pathway_name, cluster=False, FI
         df = pd.DataFrame(g.data2d) 
         df.index = GENE_LIST[gene_order]
         plt.close(g.fig)
+        mat_query = mat_query.loc[GENE_LIST[gene_order]]
     else:
         df=mat_ref
-    
-    plt.subplots(1,2,figsize=(FIGSIZE[0], FIGSIZE[1])) #8,14/7 ******************************************************
-    max_val = np.max([np.max(mat_ref),np.max(mat_query)]) 
-    min_val = np.min([np.min(mat_ref),np.min(mat_query)]) 
+
+    max_val = np.max([np.max(mat_ref),np.max(mat_query)])
+    min_val = np.min([np.min(mat_ref),np.min(mat_query)])
+
+    fig, ax = plt.subplots(1, 2, figsize=(FIGSIZE[0], FIGSIZE[1]))
+    fig.subplots_adjust(wspace=0.05)
+
     plt.subplot(1,2,1)
-    ax=sb.heatmap(df, vmax=max_val,vmin=min_val, cbar_kws = dict(use_gridspec=False,location="top"), xticklabels=True, yticklabels=True) 
-    plt.title('Reference')
+    # Plot heatmap without colorbar
+    ax = sb.heatmap(df, vmax=max_val, vmin=min_val, xticklabels=True, yticklabels=True, cbar=False)
+    ax_divider = make_axes_locatable(ax)
+    # Add an Axes above the main Axes.
+    cax = ax_divider.append_axes("top", size=0.15, pad=0.4)
+    # Make colorbar for heatmap
+    cb = fig.colorbar(ax.get_children()[0], cax=cax, orientation="horizontal")
+    # Change tick position to top
+    cax.xaxis.set_ticks_position("top")
+    ax.set_title('Reference', fontweight='bold')
+    # Set gene symbols position and rotation
     ax.yaxis.set_label_position("left")
     for tick in ax.get_yticklabels():
         tick.set_rotation(360)
+
     plt.subplot(1,2,2)
-    if(cluster):
-        mat_query = mat_query.loc[GENE_LIST[gene_order]] 
-    ax = sb.heatmap(mat_query,vmax=max_val,  vmin=min_val,cbar_kws = dict(use_gridspec=False,location="top"), xticklabels=True, yticklabels=False) 
-    plt.title('Query')
+    ax = sb.heatmap(mat_query, vmax=max_val, vmin=min_val, xticklabels=True, yticklabels=False, cbar=False)
+    ax_divider = make_axes_locatable(ax)
+    cax = ax_divider.append_axes("top", size=0.15, pad=0.4)
+    cb = fig.colorbar(ax.get_children()[0], cax=cax, orientation="horizontal")
+    cax.xaxis.set_ticks_position("top")
+    ax.set_title('Query', fontweight='bold')
+
     if(write_file):
         plt.savefig(pathway_name+'_heatmap.png', bbox_inches='tight')
     plt.show()
