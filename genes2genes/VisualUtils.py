@@ -1,14 +1,14 @@
 import pandas as pd
 import seaborn as sb
-import matplotlib.pyplot as plt
 import numpy as np
-from scipy.stats import zscore
-import matplotlib.colors as mcolors
 import matplotlib
+import matplotlib.pyplot as plt
+import matplotlib.colors as mcolors
 import matplotlib.patches as mpatches
-from mpl_toolkits.axes_grid1.axes_divider import make_axes_locatable
 import regex
 
+from mpl_toolkits.axes_grid1.axes_divider import make_axes_locatable
+from scipy.stats import zscore
 from . import Main
 
 
@@ -213,24 +213,32 @@ def plot_alignmentSim_vs_optCost(x, opt_cost_cut=0, dot_size=100, dot_alpha=0.6)
 
 
 def plot_alignment_path_on_given_matrix(mat, paths, cmap='viridis', title=None, FIGSIZE=(7,7)):
-        fig,ax = plt.subplots(1,1, figsize=(FIGSIZE[0], FIGSIZE[1]))
-        sb.heatmap(mat, square=True,  cmap='viridis', ax=ax, cbar=True)  
-        for path in paths: 
-            path_x = [p[0]+0.5 for p in path]
-            path_y = [p[1]+0.5 for p in path]
-            ax.plot(path_y, path_x, color='white', linewidth=6)
-        plt.xlabel("Reference",fontweight='bold')
-        plt.ylabel("Query",fontweight='bold')
-        if(title is None):
-            ax.xaxis.tick_top() # x axis on top
-            ax.xaxis.set_label_position('top')
-        else:
-            plt.title(title)
+    fig, ax = plt.subplots(1,1, figsize=(FIGSIZE[0], FIGSIZE[1]))
+    ax = sb.heatmap(mat, square=True, cmap='viridis', cbar=False)
+    plt.xlabel("Reference", fontweight='bold')
+    plt.ylabel("Query", fontweight='bold')
+    ax.yaxis.set_label_position("left")
+    for tick in ax.get_yticklabels():
+        tick.set_rotation(360)
+
+    if(title is None):
+        ax.xaxis.tick_top() # x axis on top
+        ax.xaxis.set_label_position('top')
+    else:
+        plt.title(title)
+
+    for path in paths:
+        path_x = [p[0]+0.5 for p in path]
+        path_y = [p[1]+0.5 for p in path]
+        ax.plot(path_y, path_x, color='white', linewidth=6)
+
+    ax_divider = make_axes_locatable(ax)
+    cax = ax_divider.append_axes("right", size=0.15, pad=0.1)
+    cb = fig.colorbar(ax.get_children()[0], cax=cax)
 
 
 def plot_distmap_with_clusters(aligner, cmap=None, vmin = 0.0, vmax = 1.0, genes2highlight=None,
-                               subplots_left=None, subplots_bottom=None, subplots_right=None, subplots_top=None,
-                               cbar_pos=(1.05, 0.54, 0.02, 0.25), FIGSIZE=(10,10)):
+                               cbar_pad="20%", FIGSIZE=(9,6)):
     
     godsnot_64 = [
     # "#000000",  # remove the black, as often, we have black colored annotation, 
@@ -280,11 +288,9 @@ def plot_distmap_with_clusters(aligner, cmap=None, vmin = 0.0, vmax = 1.0, genes
     rcolors = pd.Series(temp['cluster_id']).map(x)
     rcolors.name = ''
     x = aligner.DistMat[cluster_ordered_genes].loc[cluster_ordered_genes]   
-    p = sb.clustermap(x.reset_index(drop=True), cmap='viridis',
+    p = sb.clustermap(x.reset_index(drop=True), cmap='viridis', cbar_pos=None,
                       square=True, row_cluster=False, col_cluster=False, row_colors=rcolors,
-                      dendrogram_ratio=(0.2, 0.01), figsize=(FIGSIZE[0], FIGSIZE[1]), xticklabels=False)
-    p.fig.subplots_adjust(left=subplots_left, bottom=subplots_bottom, right=subplots_right, top=subplots_top)
-    p.ax_cbar.set_position(pos=cbar_pos)
+                      dendrogram_ratio=(0.20, 0.01), figsize=(FIGSIZE[0], FIGSIZE[1]), xticklabels=False)
     if(genes2highlight is None):
         gene_labels = []
         for tick_label in p.ax_heatmap.axes.get_yticklabels():
@@ -305,11 +311,15 @@ def plot_distmap_with_clusters(aligner, cmap=None, vmin = 0.0, vmax = 1.0, genes
             tick_label.set_color(rcolors[tick_indices[k]])
             k+=1
 
+    ax_divider = make_axes_locatable(p.ax_heatmap)
+    cax = ax_divider.append_axes("right", size=0.15, pad=cbar_pad)
+    cb = plt.colorbar(p.ax_heatmap.collections[0], cax=cax)
+
     # plotting the legend of clusters
     legend_labels = ['Cluster-'+str(k) for k in c_keys] 
     legend_patches = [mpatches.Patch(color=color_list[i], label=legend_labels[i]) for i in range(len(color_list))]
     ax = p.ax_row_dendrogram
-    ax.legend(handles=legend_patches, loc='center')
+    ax.legend(handles=legend_patches, loc='center left', bbox_to_anchor=(0, 0.5))
     ax.axis('off'); ax.set_xticks([]); ax.set_yticks([]); 
 
     
@@ -428,6 +438,11 @@ def plot_heatmaps(mat_ref, mat_query, GENE_LIST, pathway_name, cluster=False, FI
     plt.subplot(1,2,1)
     # Plot heatmap without colorbar
     ax = sb.heatmap(df, vmax=max_val, vmin=min_val, xticklabels=True, yticklabels=True, cbar=False)
+    ax.set_title('Reference', fontweight='bold')
+    ax.yaxis.set_label_position("left")
+    for tick in ax.get_yticklabels():
+        tick.set_rotation(360)
+
     ax_divider = make_axes_locatable(ax)
     # Add an Axes above the main Axes.
     cax = ax_divider.append_axes("top", size=0.15, pad=0.4)
@@ -435,19 +450,15 @@ def plot_heatmaps(mat_ref, mat_query, GENE_LIST, pathway_name, cluster=False, FI
     cb = fig.colorbar(ax.get_children()[0], cax=cax, orientation="horizontal")
     # Change tick position to top
     cax.xaxis.set_ticks_position("top")
-    ax.set_title('Reference', fontweight='bold')
-    # Set gene symbols position and rotation
-    ax.yaxis.set_label_position("left")
-    for tick in ax.get_yticklabels():
-        tick.set_rotation(360)
 
     plt.subplot(1,2,2)
     ax = sb.heatmap(mat_query, vmax=max_val, vmin=min_val, xticklabels=True, yticklabels=False, cbar=False)
+    ax.set_title('Query', fontweight='bold')
+
     ax_divider = make_axes_locatable(ax)
     cax = ax_divider.append_axes("top", size=0.15, pad=0.4)
     cb = fig.colorbar(ax.get_children()[0], cax=cax, orientation="horizontal")
     cax.xaxis.set_ticks_position("top")
-    ax.set_title('Query', fontweight='bold')
 
     if(write_file):
         plt.savefig(pathway_name+'_heatmap.png', bbox_inches='tight')
