@@ -524,7 +524,8 @@ class RefQueryAligner:
     def show_cluster_alignment_strings(self,cluster_id):
         for i in range(len(self.cluster_ids)):
             if(self.cluster_ids[i]==cluster_id):
-                print(VisualUtils.color_al_str(self.results[i].alignment_str))
+                genename = self.results[i].gene
+                print(genename, ':', VisualUtils.color_al_str(self.results[i].alignment_str))
                 self.results[i].cluster_id = cluster_id
                 
     def get_cluster_alignment_objects(self, cluster_id):
