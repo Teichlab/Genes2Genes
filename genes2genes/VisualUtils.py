@@ -387,7 +387,7 @@ def show_gene_alignment(gene, aligner,  adata_ref, adata_query, annotation_colna
 
     
 # smoothened/interpolated mean trends + Z normalisation 
-def plot_mean_trend_heatmaps(aligner, GENE_LIST, pathway_name, cluster=False, FIGSIZE=(7,7)):
+def plot_mean_trend_heatmaps(aligner, GENE_LIST, pathway_name, cluster=False, centering=False, FIGSIZE=(7,7)):
     S_mat = []
     T_mat = []
     S_zmat = []
@@ -395,49 +395,57 @@ def plot_mean_trend_heatmaps(aligner, GENE_LIST, pathway_name, cluster=False, FI
 
     for gene in GENE_LIST:
 
-        fS = pd.DataFrame([aligner.results_map[gene].S.mean_trend, np.repeat('Ref', len(aligner.results_map[gene].S.mean_trend))]).transpose()
-        fT = pd.DataFrame([aligner.results_map[gene].T.mean_trend, np.repeat('Organoid', len(aligner.results_map[gene].T.mean_trend))]).transpose()
+        fS = pd.DataFrame([aligner.results_map[gene].S.mean_trend, np.repeat('R', len(aligner.results_map[gene].S.mean_trend))]).transpose()
+        fT = pd.DataFrame([aligner.results_map[gene].T.mean_trend, np.repeat('Q', len(aligner.results_map[gene].T.mean_trend))]).transpose()
         f = pd.concat([fS,fT])
         f[0] = np.asarray(f[0], dtype=np.float64)
         f['z_normalised'] = zscore(f[0])
-        S_mat.append(np.asarray(f[f[1]=='Ref'][0]))
-        T_mat.append(np.asarray(f[f[1]=='Organoid'][0]))    
-        S_zmat.append(np.asarray(f[f[1]=='Ref']['z_normalised']))
-        T_zmat.append(np.asarray(f[f[1]=='Organoid']['z_normalised']))  
+        S_mat.append(np.asarray(f[f[1]=='R'][0]))
+        T_mat.append(np.asarray(f[f[1]=='Q'][0]))
+        S_zmat.append(np.asarray(f[f[1]=='R']['z_normalised']))
+        T_zmat.append(np.asarray(f[f[1]=='Q']['z_normalised']))
     S_mat = pd.DataFrame(S_mat)
     T_mat = pd.DataFrame(T_mat)
     S_zmat = pd.DataFrame(S_zmat)
     T_zmat = pd.DataFrame(T_zmat)
     
-    S_mat.index = GENE_LIST  
-    T_mat.index = GENE_LIST  
-    S_zmat.index = GENE_LIST 
-    T_zmat.index = GENE_LIST 
-    
-    print('- Plotting z-normalised interpolated mean trends')
-    plot_heatmaps(S_zmat, T_zmat, GENE_LIST, pathway_name,cluster=cluster, FIGSIZE=FIGSIZE)
+    S_mat.index = GENE_LIST
+    T_mat.index = GENE_LIST
+    S_zmat.index = GENE_LIST
+    T_zmat.index = GENE_LIST
 
-def plot_heatmaps(mat_ref, mat_query, GENE_LIST, pathway_name, cluster=False, FIGSIZE=(7,7), write_file=False):
+    print('- Plotting z-normalised interpolated mean trends')
+    plot_heatmaps(S_zmat, T_zmat, GENE_LIST, pathway_name, cluster=cluster, centering=centering, FIGSIZE=FIGSIZE)
+
+def plot_heatmaps(mat_ref, mat_query, GENE_LIST, pathway_name, cluster=False, centering=False, FIGSIZE=(7,7), write_file=False):
     
     if(cluster):
         g=sb.clustermap(mat_ref, figsize=(0.4,0.4), col_cluster=False, cbar_pos=None) 
         gene_order = g.dendrogram_row.reordered_ind
-        df = pd.DataFrame(g.data2d) 
-        df.index = GENE_LIST[gene_order]
         plt.close(g.fig)
+        mat_ref = mat_ref.loc[GENE_LIST[gene_order]]
         mat_query = mat_query.loc[GENE_LIST[gene_order]]
-    else:
-        df=mat_ref
 
     max_val = np.max([np.max(mat_ref),np.max(mat_query)])
     min_val = np.min([np.min(mat_ref),np.min(mat_query)])
+    if(centering):
+        # center the colormap at 0
+        center = 0
+        # use diverging colours
+        cmap = sb.color_palette("coolwarm", as_cmap=True)
+        # make symmetric zscore range around zero
+        max_val = np.max([np.abs(min_val), np.abs(max_val)])
+        min_val = -max_val
+    else:
+        center = None
+        cmap = None
 
     fig, ax = plt.subplots(1, 2, figsize=(FIGSIZE[0], FIGSIZE[1]))
     fig.subplots_adjust(wspace=0.05)
 
     plt.subplot(1,2,1)
     # Plot heatmap without colorbar
-    ax = sb.heatmap(df, vmax=max_val, vmin=min_val, xticklabels=True, yticklabels=True, cbar=False)
+    ax = sb.heatmap(mat_ref, vmax=max_val, vmin=min_val, xticklabels=True, yticklabels=True, cmap=cmap, center=center, cbar=False)
     ax.set_title('Reference', fontweight='bold')
     ax.yaxis.set_label_position("left")
     for tick in ax.get_yticklabels():
@@ -452,7 +460,7 @@ def plot_heatmaps(mat_ref, mat_query, GENE_LIST, pathway_name, cluster=False, FI
     cax.xaxis.set_ticks_position("top")
 
     plt.subplot(1,2,2)
-    ax = sb.heatmap(mat_query, vmax=max_val, vmin=min_val, xticklabels=True, yticklabels=False, cbar=False)
+    ax = sb.heatmap(mat_query, vmax=max_val, vmin=min_val, xticklabels=True, yticklabels=False, cmap=cmap, center=center, cbar=False)
     ax.set_title('Query', fontweight='bold')
 
     ax_divider = make_axes_locatable(ax)

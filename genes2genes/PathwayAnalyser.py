@@ -85,7 +85,7 @@ def run_cluster_overrepresentation_analysis(aligner):
     print(tabulate(results,  headers=['cluster_id','n_genes', 'Cluster genes', 'Pathways','Pathway genes','Source'],tablefmt="grid",maxcolwidths=[3, 3, 3,30,40,40,10])) 
 
 
-def get_pathway_alignment_stat(aligner, GENE_LIST, pathway_name, cluster=False, FIGSIZE_path=(7,7), FIGSIZE_trend=(7,7)):
+def get_pathway_alignment_stat(aligner, GENE_LIST, pathway_name, cluster=False, centering=False, FIGSIZE_path=(7,7), FIGSIZE_trend=(7,7)):
     
     print('Gene set: ======= ', pathway_name)
     perct_A = []
@@ -106,7 +106,7 @@ def get_pathway_alignment_stat(aligner, GENE_LIST, pathway_name, cluster=False, 
     print('% similarity:', np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2))
     print('- Plotting average alignment path')
     VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat, FIGSIZE=FIGSIZE_path)
-    VisualUtils.plot_mean_trend_heatmaps(aligner,GENE_LIST, pathway_name, cluster=cluster, FIGSIZE=FIGSIZE_trend)
+    VisualUtils.plot_mean_trend_heatmaps(aligner,GENE_LIST, pathway_name, cluster=cluster, centering=centering, FIGSIZE=FIGSIZE_trend)
 
 class InterestingGeneSets:
     
