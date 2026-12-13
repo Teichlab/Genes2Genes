@@ -420,7 +420,12 @@ def plot_mean_trend_heatmaps(aligner, GENE_LIST, pathway_name, cluster=False, ce
 def plot_heatmaps(mat_ref, mat_query, GENE_LIST, pathway_name, cluster=False, centering=False, FIGSIZE=(7,7), write_file=False):
     
     if(cluster):
-        g=sb.clustermap(mat_ref, figsize=(0.4,0.4), col_cluster=False, cbar_pos=None) 
+        if(isinstance(cluster, str) and cluster.casefold() == "both"):
+            # combine both matrices to perform row clustering-wise (of genes)
+            g=sb.clustermap(pd.concat([mat_ref,mat_query], axis=1), figsize=(0.4,0.4), col_cluster=False, cbar_pos=None)
+        else:
+            # default to cluster on ref matrix
+            g=sb.clustermap(mat_ref, figsize=(0.4,0.4), col_cluster=False, cbar_pos=None)
         gene_order = g.dendrogram_row.reordered_ind
         plt.close(g.fig)
         mat_ref = mat_ref.loc[GENE_LIST[gene_order]]
