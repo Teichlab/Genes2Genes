@@ -92,6 +92,7 @@ def visualize_gene_alignment(alignment, adata_ref, adata_query, annotation_colna
             ax3.set_ylabel('Query',rotation=90)
             fig.text(0.5, -0.05, 'Pseudotime bins with ' + annotation_title, ha='center')
             ax1.set_title('Alignment w.r.t ' + annotation_title)
+            ax3.set_xlabel('Bins')
 
 
 def get_matched_time_points(alignment_str):
