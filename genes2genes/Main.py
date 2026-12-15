@@ -495,29 +495,27 @@ class RefQueryAligner:
         
     def get_aggregate_alignment(self, FIGSIZE=(7,7)):
         average_alignment, alignment_path =  ClusterUtils.get_cluster_average_alignments(self, self.gene_list)
-        mat = ClusterUtils.get_pairwise_match_count_mat(self, self.gene_list )
-        print('Average Alignment: ', VisualUtils.color_al_str(average_alignment), '(cell-level)')
-        print('% similarity:', np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2))
+        mat = ClusterUtils.get_pairwise_match_count_mat(self, self.gene_list)
+        similarity = np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2)
+        print('Average alignment: ' + VisualUtils.color_al_str(average_alignment), '(cell-level) with ' + str(similarity) +
+              '% similarity [\x1b[92mM\x1b[0m|\x1b[92mW\x1b[0m|\x1b[92mV\x1b[0m]')
         self.average_alignment = average_alignment
         VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat, title='Matched gene counts',
                                                         FIGSIZE=(FIGSIZE[0], FIGSIZE[1]))
         
     def get_aggregate_alignment_for_subset(self, gene_subset, subset_name=None, FIGSIZE=(7,7)):
         average_alignment, alignment_path =  ClusterUtils.get_cluster_average_alignments(self, gene_subset)
-        mat = ClusterUtils.get_pairwise_match_count_mat(self, gene_subset )
+        mat = ClusterUtils.get_pairwise_match_count_mat(self, gene_subset)
+        similarity = np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2)
 
         if(subset_name is None):
             title='Matched gene counts'
-            msg1='Average Alignment:'
-            msg2='% similarity:'
         else:
             title='Matched gene counts ('+subset_name+')'
             print('On subset:', subset_name)
-            msg1='- Average Alignment:'
-            msg2='- % similarity:'
 
-        print(msg1, VisualUtils.color_al_str(average_alignment), '(cell-level)')
-        print(msg2, np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2))
+        print('Average alignment: ' + VisualUtils.color_al_str(average_alignment), '(cell-level) with ' + str(similarity) +
+              '% similarity [\x1b[92mM\x1b[0m|\x1b[92mW\x1b[0m|\x1b[92mV\x1b[0m]')
         VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat, title=title,
                                                         FIGSIZE=(FIGSIZE[0], FIGSIZE[1]))
    
