@@ -457,7 +457,7 @@ class RefQueryAligner:
                 
         print('Alignment completed! \u2705')
         
-    def get_stat_df(self):
+    def get_stat_df(self, dot_size=100, dot_alpha=0.6, FIGSIZE=(10,4)):
 
         opt_alignment_costs = [] 
         match_percentages =[] 
@@ -477,44 +477,53 @@ class RefQueryAligner:
         df['abs_l2fc'] = np.abs(df['l2fc']) 
         df = df.sort_values(['alignment_similarity_percentage','abs_l2fc'],ascending=[True, False])
         
-        plt.subplots(1,2,figsize=(10,4))
+        plt.subplots(1,2,figsize=(FIGSIZE[0], FIGSIZE[1]))
         plt.subplot(1,2,1)
-        print('Mean alignment similarity percentage (matched %): ')
-        print(round(np.mean(df['alignment_similarity_percentage']),4)*100,'%' )
+        print('Mean alignment similarity percentage (matched %): ',
+              round(np.mean(df['alignment_similarity_percentage']),4)*100,'%' )
         temp = np.asarray([x*100 for x in df['alignment_similarity_percentage']]) 
-        p = sb.kdeplot(temp, fill=True,label='Alignment Similarity %')
-        plt.xlabel('Alignment Similarity Percentage')
+        p = sb.kdeplot(temp, linewidth=1.5, fill=True, label='Alignment Similarity %')
         plt.xlim([0,100])
-        p.set_yticklabels(p.get_yticks(), size = 12)
-        p.set_xticklabels(p.get_xticks(), size = 12)
-        plt.xlabel('Alignment similarity percentage', fontsize='12')
-        plt.ylabel('Density', fontsize='12')
+        plt.xlabel('Alignment similarity percentage')
+        plt.ylabel('Density')
 
         plt.subplot(1,2,2)
-        VisualUtils.plot_alignmentSim_vs_optCost(df)
+        VisualUtils.plot_alignmentSim_vs_optCost(df, dot_size=dot_size, dot_alpha=dot_alpha)
         
         return df
         
         
-    def get_aggregate_alignment(self):
+    def get_aggregate_alignment(self, FIGSIZE=(7,7)):
         average_alignment, alignment_path =  ClusterUtils.get_cluster_average_alignments(self, self.gene_list)
-        mat = ClusterUtils.get_pairwise_match_count_mat(self, self.gene_list )
-        print('Average Alignment: ', VisualUtils.color_al_str(average_alignment), '(cell-level)')
-        print('% similarity:', np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2))
+        mat = ClusterUtils.get_pairwise_match_count_mat(self, self.gene_list)
+        similarity = np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2)
+        print('Average alignment: ' + VisualUtils.color_al_str(average_alignment), '(cell-level) with ' + str(similarity) +
+              '% similarity [\x1b[92mM\x1b[0m|\x1b[92mW\x1b[0m|\x1b[92mV\x1b[0m]')
         self.average_alignment = average_alignment
-        VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat)
+        VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat, title='Matched gene counts',
+                                                        FIGSIZE=(FIGSIZE[0], FIGSIZE[1]))
         
-    def get_aggregate_alignment_for_subset(self, gene_subset):
+    def get_aggregate_alignment_for_subset(self, gene_subset, subset_name=None, FIGSIZE=(7,7)):
         average_alignment, alignment_path =  ClusterUtils.get_cluster_average_alignments(self, gene_subset)
-        mat = ClusterUtils.get_pairwise_match_count_mat(self, gene_subset )
-        print('Average Alignment: ', VisualUtils.color_al_str(average_alignment), '(cell-level)')
-        print('% similarity:', np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2))
-        VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat)
+        mat = ClusterUtils.get_pairwise_match_count_mat(self, gene_subset)
+        similarity = np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2)
+
+        if(subset_name is None):
+            title='Matched gene counts'
+        else:
+            title='Matched gene counts ('+subset_name+')'
+            print('On subset:', subset_name)
+
+        print('Average alignment: ' + VisualUtils.color_al_str(average_alignment), '(cell-level) with ' + str(similarity) +
+              '% similarity [\x1b[92mM\x1b[0m|\x1b[92mW\x1b[0m|\x1b[92mV\x1b[0m]')
+        VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat, title=title,
+                                                        FIGSIZE=(FIGSIZE[0], FIGSIZE[1]))
    
     def show_cluster_alignment_strings(self,cluster_id):
         for i in range(len(self.cluster_ids)):
             if(self.cluster_ids[i]==cluster_id):
-                print(VisualUtils.color_al_str(self.results[i].alignment_str))
+                genename = self.results[i].gene
+                print(genename, ':', VisualUtils.color_al_str(self.results[i].alignment_str))
                 self.results[i].cluster_id = cluster_id
                 
     def get_cluster_alignment_objects(self, cluster_id):

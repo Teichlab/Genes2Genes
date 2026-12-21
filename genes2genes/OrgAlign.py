@@ -4,6 +4,7 @@ import numpy as np
 import seaborn as sb
 import matplotlib.pyplot as plt
 
+from mpl_toolkits.axes_grid1.axes_divider import make_axes_locatable
 from . import MyFunctions
 from . import TimeSeriesPreprocessor
 
@@ -747,18 +748,16 @@ class AlignmentLandscape:
                 self.L_matrix_states[i,j] = np.argmin(temp) 
                 
         
-    def plot_alignment_landscape(self): # pass alignment path coordinates
-        fig, ax = plt.subplots(figsize=(5, 5))
-        ax = sb.heatmap(self.L_matrix, square=True,  cmap="jet", ax=ax)
+    def plot_alignment_landscape(self, FIGSIZE=(5,5)): # pass alignment path coordinates
+        fig, ax = plt.subplots(figsize=(FIGSIZE[0], FIGSIZE[1]))
+        ax = sb.heatmap(self.L_matrix, square=True, cmap="jet", cbar=False)
         path_x = [p[0]+0.5 for p in self.alignment_path]
         path_y = [p[1]+0.5 for p in self.alignment_path]
         ax.plot(path_y, path_x, color='black', linewidth=3, alpha=0.5, linestyle='dashed') # path plot
-        plt.xlabel("Reference",fontweight='bold')
-        plt.ylabel("Query",fontweight='bold')  
+        plt.xlabel("Reference", fontweight='bold')
+        plt.ylabel("Query", fontweight='bold')
         plt.title('Alignment cost landscape')
+        ax_divider = make_axes_locatable(ax)
+        cax = ax_divider.append_axes("right", size=0.15, pad=0.1)
+        cb = fig.colorbar(ax.get_children()[0], cax=cax)
 
-
-
-    
-
-    

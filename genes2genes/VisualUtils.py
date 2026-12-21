@@ -1,13 +1,14 @@
 import pandas as pd
 import seaborn as sb
-import matplotlib.pyplot as plt
 import numpy as np
-from scipy.stats import zscore
-import matplotlib.colors as mcolors
 import matplotlib
+import matplotlib.pyplot as plt
+import matplotlib.colors as mcolors
 import matplotlib.patches as mpatches
 import regex
 
+from mpl_toolkits.axes_grid1.axes_divider import make_axes_locatable
+from scipy.stats import zscore
 from . import Main
 
 
@@ -15,7 +16,8 @@ vega_20 = ['#1f77b4', '#aec7e8', '#ff7f0e', '#ffbb78', '#2ca02c', '#98df8a', '#d
             '#ff9896', '#9467bd', '#c5b0d5', '#8c564b', '#c49c94', '#e377c2', '#f7b6d2',
             '#7f7f7f', '#c7c7c7', '#bcbd22', '#dbdb8d', '#17becf', '#9edae5',]
 
-def plot_celltype_barplot(adata, n_bins, annotation_colname, joint_cmap, plot_cell_counts = False, legend=False, time_colname='time'):
+def plot_celltype_barplot(adata, n_bins, annotation_colname, joint_cmap, plot_cell_counts = False, legend=False, time_colname='time', 
+                          legend_title='Cell-type annotations', FIGSIZE=(9,1)):
 
         if(plot_cell_counts):
             normalize = False
@@ -33,21 +35,22 @@ def plot_celltype_barplot(adata, n_bins, annotation_colname, joint_cmap, plot_ce
         for i in missing_ids:
             tmp[i] = np.zeros(tmp.shape[0])
         tmp = tmp[sorted(tmp.columns)]
-        tmp = tmp.T.plot(kind='bar', stacked=True,color=joint_cmap,grid = False, legend=False, width=0.7,align='edge',figsize=(9,1))
+        tmp = tmp.T.plot(kind='bar', stacked=True,color=joint_cmap,grid = False, legend=False, width=0.7,align='edge',figsize=(FIGSIZE[0],FIGSIZE[1]))
         
-        if(legend):    
-            tmp.legend(title='Cell-type annotations', bbox_to_anchor=(1.5, 1.02),loc='upper right')
+        if(legend):
+            tmp.legend(title=legend_title, bbox_to_anchor=(1.05, 1), loc='upper left', borderaxespad=0)
         plt.axis('off')
 
     
-def visualize_gene_alignment(alignment, adata_ref, adata_query, annotation_colname, cmap=None):
+def visualize_gene_alignment(alignment, adata_ref, adata_query, annotation_colname, cmap=None, annotation_title='cell type compositions',
+                             FIGSIZE=(4,2)):
 
             if(isinstance(alignment,Main.AligmentObj )):
                 alignment = alignment.alignment_str
 
             matched_points_S, matched_points_T = get_matched_time_points(alignment)
 
-            fig = plt.figure(figsize=(4,2))
+            fig = plt.figure(figsize=(FIGSIZE[0], FIGSIZE[1]))
             heights = [1, 1, 1] 
             gs = plt.GridSpec(3, 1, height_ratios=heights)
             ax1 = fig.add_subplot(gs[0, 0])
@@ -87,8 +90,9 @@ def visualize_gene_alignment(alignment, adata_ref, adata_query, annotation_colna
             set_grid_off(ax1); set_grid_off(ax2); set_grid_off(ax3); 
             ax1.set_ylabel('Ref', rotation=90)
             ax3.set_ylabel('Query',rotation=90)
-            fig.text(0.5, -0.05, 'Pseudotime bins with cell type composition', ha='center')
-            ax1.set_title('Alignment w.r.t cell type compositions')
+            fig.text(0.5, -0.05, 'Pseudotime bins with ' + annotation_title, ha='center')
+            ax1.set_title('Alignment w.r.t ' + annotation_title)
+            ax3.set_xlabel('Bins')
 
 
 def get_matched_time_points(alignment_str):
@@ -146,10 +150,10 @@ def get_matched_time_points(alignment_str):
         return matched_points_S, matched_points_T
     
 
-def plotTimeSeries(gene, aligner, plot_cells = False, plot_mean_trend= False):
+def plotTimeSeries(gene, aligner, plot_cells = False, plot_mean_trend= False, FIGSIZE=(15,3)):
     
         al_obj = aligner.results_map[gene]
-        plt.subplots(1,3,figsize=(15,3))
+        plt.subplots(1,3,figsize=(FIGSIZE[0], FIGSIZE[1]))
         plt.subplot(1,3,1)
         plotTimeSeriesAlignment(gene, aligner) 
         plt.subplot(1,3,2)
@@ -186,44 +190,56 @@ def plotTimeSeriesAlignment(gene, aligner):
             plt.plot(x_vals, y_vals, color='black', linestyle='dashed', linewidth=1.5)
 
 
-def plot_alignmentSim_vs_l2fc(x):
-    ax=sb.scatterplot(x=x['l2fc'],y=x['alignment_similarity_percentage']*100,s=120, legend=False, hue =x['alignment_similarity_percentage'] ,
-                   palette=sb.diverging_palette(0, 255, s=150, as_cmap=True),edgecolor='k',linewidth=0.3)
-    plt.yticks(fontsize=15)
-    plt.xticks(fontsize=15)
-    plt.ylabel('Alignment Similarity %', fontsize=15, fontweight='bold')
-    plt.xlabel('Log2 fold change of mean expression', fontsize = 15, fontweight='bold')
+def plot_alignmentSim_vs_l2fc(x, dot_size=100, dot_alpha=0.6):
+    ax=sb.scatterplot(x=x['l2fc'], y=x['alignment_similarity_percentage']*100, s=dot_size, alpha=dot_alpha,
+                      legend=False, hue =x['alignment_similarity_percentage'],
+                      palette=sb.diverging_palette(0, 255, s=150, as_cmap=True), edgecolor='k', linewidth=0.3)
+    plt.ylabel('Alignment Similarity %')
+    plt.xlabel('Log2 fold change of mean expression')
     plt.grid(False)
     plt.axhline(50, color='black')
     plt.axvline(0, color='black', linestyle='dashed')
 
 
-def plot_alignmentSim_vs_optCost(x, opt_cost_cut=0):
-    sb.scatterplot(x=x['opt_alignment_cost'],y=x['alignment_similarity_percentage']*100,s=120, legend=False, hue =x['alignment_similarity_percentage'] ,
-                   palette=sb.diverging_palette(0, 255, s=150, as_cmap=True),edgecolor='k',linewidth=0.3)
-    plt.yticks(fontsize=15)
-    plt.xticks(fontsize=15)
-    plt.ylabel('Alignment Similarity %', fontsize=15, fontweight='bold')
-    plt.xlabel('Optimal alignment cost (nits)', fontsize = 15, fontweight='bold')
+def plot_alignmentSim_vs_optCost(x, opt_cost_cut=0, dot_size=100, dot_alpha=0.6):
+    sb.scatterplot(x=x['opt_alignment_cost'], y=x['alignment_similarity_percentage']*100, s=dot_size, alpha=dot_alpha,
+                   legend=False, hue =x['alignment_similarity_percentage'],
+                   palette=sb.diverging_palette(0, 255, s=150, as_cmap=True), edgecolor='k', linewidth=0.3)
+    plt.ylabel('Alignment Similarity %')
+    plt.xlabel('Optimal alignment cost (nits)')
     plt.grid(False)
     plt.axhline(50, color='black')
     plt.axvline(opt_cost_cut, color='black', linestyle='dashed')
     plt.tight_layout()
 
 
-def plot_alignment_path_on_given_matrix(mat, paths, cmap='viridis'):
-        fig,ax = plt.subplots(1,1, figsize=(7,7))
-        sb.heatmap(mat, square=True,  cmap='viridis', ax=ax, cbar=True)  
-        for path in paths: 
-            path_x = [p[0]+0.5 for p in path]
-            path_y = [p[1]+0.5 for p in path]
-            ax.plot(path_y, path_x, color='white', linewidth=6)
-        plt.xlabel("Reference",fontweight='bold')
-        plt.ylabel("Query",fontweight='bold')
+def plot_alignment_path_on_given_matrix(mat, paths, cmap='viridis', title=None, FIGSIZE=(7,7)):
+    fig, ax = plt.subplots(1,1, figsize=(FIGSIZE[0], FIGSIZE[1]))
+    ax = sb.heatmap(mat, square=True, cmap='viridis', cbar=False)
+    plt.xlabel("Reference", fontweight='bold')
+    plt.ylabel("Query", fontweight='bold')
+    ax.yaxis.set_label_position("left")
+    for tick in ax.get_yticklabels():
+        tick.set_rotation(360)
+
+    if(title is None):
         ax.xaxis.tick_top() # x axis on top
         ax.xaxis.set_label_position('top')
+    else:
+        plt.title(title)
 
-def plot_distmap_with_clusters(aligner, cmap=None, vmin = 0.0, vmax = 1.0, genes2highlight=None):
+    for path in paths:
+        path_x = [p[0]+0.5 for p in path]
+        path_y = [p[1]+0.5 for p in path]
+        ax.plot(path_y, path_x, color='white', linewidth=6)
+
+    ax_divider = make_axes_locatable(ax)
+    cax = ax_divider.append_axes("right", size=0.15, pad=0.1)
+    cb = fig.colorbar(ax.get_children()[0], cax=cax)
+
+
+def plot_distmap_with_clusters(aligner, cmap=None, vmin = 0.0, vmax = 1.0, genes2highlight=None,
+                               cbar_pad="20%", FIGSIZE=(9,6)):
     
     godsnot_64 = [
     # "#000000",  # remove the black, as often, we have black colored annotation, 
@@ -273,9 +289,9 @@ def plot_distmap_with_clusters(aligner, cmap=None, vmin = 0.0, vmax = 1.0, genes
     rcolors = pd.Series(temp['cluster_id']).map(x)
     rcolors.name = ''
     x = aligner.DistMat[cluster_ordered_genes].loc[cluster_ordered_genes]   
-    p = sb.clustermap(x.reset_index(drop=True), cmap='viridis', 
-                      square=True, row_cluster=False, col_cluster=False, row_colors=rcolors, figsize=(10,10), xticklabels=False,
-                      cbar_pos=(1.05, 0.54, 0.02, 0.25))
+    p = sb.clustermap(x.reset_index(drop=True), cmap='viridis', cbar_pos=None,
+                      square=True, row_cluster=False, col_cluster=False, row_colors=rcolors,
+                      dendrogram_ratio=(0.20, 0.01), figsize=(FIGSIZE[0], FIGSIZE[1]), xticklabels=False)
     if(genes2highlight is None):
         gene_labels = []
         for tick_label in p.ax_heatmap.axes.get_yticklabels():
@@ -296,11 +312,15 @@ def plot_distmap_with_clusters(aligner, cmap=None, vmin = 0.0, vmax = 1.0, genes
             tick_label.set_color(rcolors[tick_indices[k]])
             k+=1
 
+    ax_divider = make_axes_locatable(p.ax_heatmap)
+    cax = ax_divider.append_axes("right", size=0.15, pad=cbar_pad)
+    cb = plt.colorbar(p.ax_heatmap.collections[0], cax=cax)
+
     # plotting the legend of clusters
     legend_labels = ['Cluster-'+str(k) for k in c_keys] 
     legend_patches = [mpatches.Patch(color=color_list[i], label=legend_labels[i]) for i in range(len(color_list))]
     ax = p.ax_row_dendrogram
-    ax.legend(handles=legend_patches, loc='center')
+    ax.legend(handles=legend_patches, loc='center left', bbox_to_anchor=(0, 0.5))
     ax.axis('off'); ax.set_xticks([]); ax.set_yticks([]); 
 
     
@@ -357,8 +377,9 @@ def plot_any_legend(text2color_map):
     ax.legend(handles=legend_patches, loc='center')
     ax.axis('off'); ax.set_xticks([]); ax.set_yticks([]); 
 
-def show_gene_alignment(gene, aligner,  adata_ref, adata_query, annotation_colname, cmap=None):
-    visualize_gene_alignment(aligner.results_map[gene].alignment_str,  adata_ref, adata_query, annotation_colname, cmap=cmap)
+def show_gene_alignment(gene, aligner,  adata_ref, adata_query, annotation_colname, cmap=None, annotation_title='cell type compositions'):
+    visualize_gene_alignment(aligner.results_map[gene].alignment_str,  adata_ref, adata_query, annotation_colname, cmap=cmap,
+                             annotation_title=annotation_title)
     plotTimeSeries(gene, aligner, plot_cells=True)
     aligner.results_map[gene].alignment_str
     print(color_al_str(aligner.results_map[gene].alignment_str)) 
@@ -367,7 +388,7 @@ def show_gene_alignment(gene, aligner,  adata_ref, adata_query, annotation_colna
 
     
 # smoothened/interpolated mean trends + Z normalisation 
-def plot_mean_trend_heatmaps(aligner, GENE_LIST, pathway_name, cluster=False, FIGSIZE=(14,7)):
+def plot_mean_trend_heatmaps(aligner, GENE_LIST, pathway_name, cluster=False, centering=False, FIGSIZE=(7,7)):
     S_mat = []
     T_mat = []
     S_zmat = []
@@ -375,60 +396,91 @@ def plot_mean_trend_heatmaps(aligner, GENE_LIST, pathway_name, cluster=False, FI
 
     for gene in GENE_LIST:
 
-        fS = pd.DataFrame([aligner.results_map[gene].S.mean_trend, np.repeat('Ref', len(aligner.results_map[gene].S.mean_trend))]).transpose()
-        fT = pd.DataFrame([aligner.results_map[gene].T.mean_trend, np.repeat('Organoid', len(aligner.results_map[gene].T.mean_trend))]).transpose()
+        fS = pd.DataFrame([aligner.results_map[gene].S.mean_trend, np.repeat('R', len(aligner.results_map[gene].S.mean_trend))]).transpose()
+        fT = pd.DataFrame([aligner.results_map[gene].T.mean_trend, np.repeat('Q', len(aligner.results_map[gene].T.mean_trend))]).transpose()
         f = pd.concat([fS,fT])
         f[0] = np.asarray(f[0], dtype=np.float64)
         f['z_normalised'] = zscore(f[0])
-        S_mat.append(np.asarray(f[f[1]=='Ref'][0]))
-        T_mat.append(np.asarray(f[f[1]=='Organoid'][0]))    
-        S_zmat.append(np.asarray(f[f[1]=='Ref']['z_normalised']))
-        T_zmat.append(np.asarray(f[f[1]=='Organoid']['z_normalised']))  
+        S_mat.append(np.asarray(f[f[1]=='R'][0]))
+        T_mat.append(np.asarray(f[f[1]=='Q'][0]))
+        S_zmat.append(np.asarray(f[f[1]=='R']['z_normalised']))
+        T_zmat.append(np.asarray(f[f[1]=='Q']['z_normalised']))
     S_mat = pd.DataFrame(S_mat)
     T_mat = pd.DataFrame(T_mat)
     S_zmat = pd.DataFrame(S_zmat)
     T_zmat = pd.DataFrame(T_zmat)
     
-    S_mat.index = GENE_LIST  
-    T_mat.index = GENE_LIST  
-    S_zmat.index = GENE_LIST 
-    T_zmat.index = GENE_LIST 
-    
-    print('- Plotting z-normalised interpolated mean trends')
-    plot_heatmaps(S_zmat, T_zmat, GENE_LIST, pathway_name,cluster=cluster, FIGSIZE=FIGSIZE)
+    S_mat.index = GENE_LIST
+    T_mat.index = GENE_LIST
+    S_zmat.index = GENE_LIST
+    T_zmat.index = GENE_LIST
 
-def plot_heatmaps(mat_ref, mat_query, GENE_LIST, pathway_name, cluster=False, FIGSIZE=(14,7), write_file=False):
+    print('- Plotting z-normalised interpolated mean trends')
+    plot_heatmaps(S_zmat, T_zmat, GENE_LIST, pathway_name, cluster=cluster, centering=centering, FIGSIZE=FIGSIZE)
+
+def plot_heatmaps(mat_ref, mat_query, GENE_LIST, pathway_name, cluster=False, centering=False, FIGSIZE=(7,7), write_file=False):
     
     if(cluster):
-        g=sb.clustermap(mat_ref, figsize=(0.4,0.4), col_cluster=False, cbar_pos=None) 
+        if(isinstance(cluster, str) and cluster.casefold() == "both"):
+            # combine both matrices to perform row clustering-wise (of genes)
+            g=sb.clustermap(pd.concat([mat_ref,mat_query], axis=1), figsize=(0.4,0.4), col_cluster=False, cbar_pos=None)
+        else:
+            # default to cluster on ref matrix
+            g=sb.clustermap(mat_ref, figsize=(0.4,0.4), col_cluster=False, cbar_pos=None)
         gene_order = g.dendrogram_row.reordered_ind
-        df = pd.DataFrame(g.data2d) 
-        df.index = GENE_LIST[gene_order]
+        plt.close(g.fig)
+        mat_ref = mat_ref.loc[GENE_LIST[gene_order]]
+        mat_query = mat_query.loc[GENE_LIST[gene_order]]
+
+    max_val = np.max([np.max(mat_ref),np.max(mat_query)])
+    min_val = np.min([np.min(mat_ref),np.min(mat_query)])
+    if(centering):
+        # center the colormap at 0
+        center = 0
+        # use diverging colours
+        cmap = sb.color_palette("coolwarm", as_cmap=True)
+        # make symmetric zscore range around zero
+        max_val = np.max([np.abs(min_val), np.abs(max_val)])
+        min_val = -max_val
     else:
-        df=mat_ref
-    plt.close()
-    
-    plt.subplots(1,2) #8,14/7 ******************************************************
-    max_val = np.max([np.max(mat_ref),np.max(mat_query)]) 
-    min_val = np.min([np.min(mat_ref),np.min(mat_query)]) 
+        center = None
+        cmap = None
+
+    fig, ax = plt.subplots(1, 2, figsize=(FIGSIZE[0], FIGSIZE[1]))
+    fig.subplots_adjust(wspace=0.05)
+
     plt.subplot(1,2,1)
-    ax=sb.heatmap(df, vmax=max_val,vmin=min_val, cbar_kws = dict(use_gridspec=False,location="top"), xticklabels=True, yticklabels=True) 
-    plt.title('Reference')
+    # Plot heatmap without colorbar
+    ax = sb.heatmap(mat_ref, vmax=max_val, vmin=min_val, xticklabels=True, yticklabels=True, cmap=cmap, center=center, cbar=False)
+    ax.set_title('Reference', fontweight='bold')
     ax.yaxis.set_label_position("left")
     for tick in ax.get_yticklabels():
         tick.set_rotation(360)
+
+    ax_divider = make_axes_locatable(ax)
+    # Add an Axes above the main Axes.
+    cax = ax_divider.append_axes("top", size=0.15, pad=0.4)
+    # Make colorbar for heatmap
+    cb = fig.colorbar(ax.get_children()[0], cax=cax, orientation="horizontal")
+    # Change tick position to top
+    cax.xaxis.set_ticks_position("top")
+
     plt.subplot(1,2,2)
-    if(cluster):
-        mat_query = mat_query.loc[GENE_LIST[gene_order]] 
-    ax = sb.heatmap(mat_query,vmax=max_val,  vmin=min_val,cbar_kws = dict(use_gridspec=False,location="top"), xticklabels=True, yticklabels=False) 
-    plt.title('Query')
+    ax = sb.heatmap(mat_query, vmax=max_val, vmin=min_val, xticklabels=True, yticklabels=False, cmap=cmap, center=center, cbar=False)
+    ax.set_title('Query', fontweight='bold')
+
+    ax_divider = make_axes_locatable(ax)
+    cax = ax_divider.append_axes("top", size=0.15, pad=0.4)
+    cb = fig.colorbar(ax.get_children()[0], cax=cax, orientation="horizontal")
+    cax.xaxis.set_ticks_position("top")
+
     if(write_file):
         plt.savefig(pathway_name+'_heatmap.png', bbox_inches='tight')
     plt.show()
-    
-def plot_pseudotime_dists_with_interpolation_points(adata_ref, adata_query, n_bins):
 
-    plt.figure(figsize=(4,3))
+def plot_pseudotime_dists_with_interpolation_points(adata_ref, adata_query, n_bins, FIGSIZE=(4,3)):
+
+    plt.figure(figsize=(FIGSIZE[0], FIGSIZE[1]))
     sb.kdeplot(adata_ref.obs.time, fill=True, color='forestgreen')
     sb.kdeplot(adata_query.obs.time, fill=True, color='midnightblue')
     vlines = np.linspace(0,1,n_bins)
