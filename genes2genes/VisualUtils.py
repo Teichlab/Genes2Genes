@@ -171,17 +171,29 @@ def plotTimeSeries(gene, aligner, FIGSIZE=(15,3)):
         plt.xlabel('Pseudotime')
         plt.ylabel('Gene expression')
 
-def plotTimeSeriesAlignment(gene, aligner):  
-    
+def plotTimeSeriesAlignment(gene, aligner, show_xlab=False):
+
         al_obj = aligner.results_map[gene]
-        sb.scatterplot(x=al_obj.S.X, y=al_obj.S.Y, color = 'forestgreen' ,alpha=0.05, legend=False)#, label='Ref') 
-        sb.scatterplot(x=al_obj.T.X, y=al_obj.T.Y, color = 'midnightblue' ,alpha=0.05, legend=False)#, label ='Query') 
-        al_obj.plot_mean_trends() 
+        ax = sb.scatterplot(x=al_obj.S.X, y=al_obj.S.Y, color = 'forestgreen', alpha=0.05, legend=False) # Ref
+        ax = sb.scatterplot(x=al_obj.T.X, y=al_obj.T.Y, color = 'midnightblue', alpha=0.05, legend=False) #'Query
+        al_obj.plot_mean_trends()
         plt.title(al_obj.gene)
-        plt.xlabel('Pseudotime')
-        plt.ylabel('Gene expression')
-        plt.axis('off')
-        
+
+        # remove frame
+        for spine in plt.gca().spines.values():
+            spine.set_visible(False)
+
+        # remove y axes
+        ax.set(yticks=[], yticklabels=[], ylabel=None)
+
+        if(show_xlab is False):
+            ax.set(xticks=[], xticklabels=[], xlabel=None)
+        else:
+            position = list(np.unique(al_obj.S.X))
+            xvals = np.arange(1, len(position)+1).tolist()
+            plt.xticks(position, xvals)
+            plt.xlabel('Bins')
+
         for i in range(al_obj.matched_region_DE_info.shape[0]):
             S_timebin = int(al_obj.matched_region_DE_info.iloc[i]['ref_bin'])
             T_timebin = int(al_obj.matched_region_DE_info.iloc[i]['query_bin']) 
