@@ -150,7 +150,7 @@ def get_matched_time_points(alignment_str):
         return matched_points_S, matched_points_T
     
 
-def plotTimeSeries(gene, aligner, plot_cells = False, plot_mean_trend= False, FIGSIZE=(15,3)):
+def plotTimeSeries(gene, aligner, FIGSIZE=(15,3)):
     
         al_obj = aligner.results_map[gene]
         plt.subplots(1,3,figsize=(FIGSIZE[0], FIGSIZE[1]))
@@ -380,7 +380,7 @@ def plot_any_legend(text2color_map):
 def show_gene_alignment(gene, aligner,  adata_ref, adata_query, annotation_colname, cmap=None, annotation_title='cell type compositions'):
     visualize_gene_alignment(aligner.results_map[gene].alignment_str,  adata_ref, adata_query, annotation_colname, cmap=cmap,
                              annotation_title=annotation_title)
-    plotTimeSeries(gene, aligner, plot_cells=True)
+    plotTimeSeries(gene, aligner)
     aligner.results_map[gene].alignment_str
     print(color_al_str(aligner.results_map[gene].alignment_str)) 
     print('Optimal alignment cost:', round(aligner.results_map[gene].fwd_DP.opt_cost,3),'nits')
