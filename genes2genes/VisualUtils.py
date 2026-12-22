@@ -5,6 +5,7 @@ import matplotlib
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 import matplotlib.patches as mpatches
+import matplotlib.ticker as ticker
 import regex
 
 from mpl_toolkits.axes_grid1.axes_divider import make_axes_locatable
@@ -155,19 +156,34 @@ def plotTimeSeries(gene, aligner, FIGSIZE=(15,3)):
         al_obj = aligner.results_map[gene]
         plt.subplots(1,3,figsize=(FIGSIZE[0], FIGSIZE[1]))
         plt.subplot(1,3,1)
-        plotTimeSeriesAlignment(gene, aligner) 
+        plotTimeSeriesAlignment(gene, aligner)
+
         plt.subplot(1,3,2)
+        plotTimeSeriesExpression(gene, aligner, data="query")
+
+        plt.subplot(1,3,3)
+        plotTimeSeriesExpression(gene, aligner, data="ref")
+
+def plotTimeSeriesExpression(gene, aligner, data="query", alpha=0.7, size=20):
+
+        al_obj = aligner.results_map[gene]
+
+        # calculate the appropriate extension of lower and upper limits of Y-axis
         max_val = np.max([np.max(np.asarray(aligner.ref_mat[al_obj.gene])), np.max(np.asarray(aligner.query_mat[al_obj.gene]))])
         min_val = np.min([np.min(np.asarray(aligner.ref_mat[al_obj.gene])), np.min(np.asarray(aligner.query_mat[al_obj.gene]))])
-        g = sb.scatterplot(x=aligner.query_time, y=np.asarray(aligner.query_mat[al_obj.gene]), alpha=0.7, color = 'midnightblue', legend=False,linewidth=0.3, s=20)  
-        plt.title('Query')
-        plt.ylim([min_val-0.5,max_val+0.5])
-        plt.xlabel('Pseudotime')
-        plt.ylabel('Gene expression')
-        plt.subplot(1,3,3)
-        g = sb.scatterplot(x=aligner.ref_time, y=np.asarray(aligner.ref_mat[al_obj.gene]), color = 'forestgreen', alpha=0.7, legend=False,linewidth=0.3,s=20 ) 
-        plt.title('Reference')
-        plt.ylim([min_val-0.5,max_val+0.5])
+        locator = ticker.AutoLocator()
+        breaks = locator.tick_values(min_val, max_val)
+        ext = (breaks[1] - breaks[0])/2 # half of the ticker interval
+
+        if(data is "query"):
+            ax = sb.scatterplot(x=aligner.query_time, y=np.asarray(aligner.query_mat[al_obj.gene]),
+                                color = 'midnightblue', alpha=alpha, legend=False, linewidth=0.3, s=size)
+            plt.title('Query')
+        else:
+            ax = sb.scatterplot(x=aligner.ref_time, y=np.asarray(aligner.ref_mat[al_obj.gene]),
+                                color = 'forestgreen', alpha=alpha, legend=False, linewidth=0.3, s=size)
+            plt.title('Reference')
+        plt.ylim([min_val-ext, max_val+ext])
         plt.xlabel('Pseudotime')
         plt.ylabel('Gene expression')
 
@@ -200,7 +216,6 @@ def plotTimeSeriesAlignment(gene, aligner, show_xlab=False):
             x_vals = [al_obj.matched_region_DE_info.iloc[i]['ref_pseudotime'],al_obj.matched_region_DE_info.iloc[i]['query_pseudotime']] 
             y_vals = [al_obj.S.mean_trend[S_timebin ], al_obj.T.mean_trend[T_timebin]] 
             plt.plot(x_vals, y_vals, color='black', linestyle='dashed', linewidth=1.5)
-
 
 def plot_alignmentSim_vs_l2fc(x, dot_size=100, dot_alpha=0.6):
     ax=sb.scatterplot(x=x['l2fc'], y=x['alignment_similarity_percentage']*100, s=dot_size, alpha=dot_alpha,
