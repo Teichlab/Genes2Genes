@@ -187,12 +187,13 @@ def plotTimeSeriesExpression(gene, aligner, data="query", alpha=0.7, size=20):
         plt.xlabel('Pseudotime')
         plt.ylabel('Gene expression')
 
-def plotTimeSeriesAlignment(gene, aligner, show_xlab=False):
+def plotTimeSeriesAlignment(gene, aligner, show_xlab=False, linewidth=4):
 
         al_obj = aligner.results_map[gene]
         ax = sb.scatterplot(x=al_obj.S.X, y=al_obj.S.Y, color = 'forestgreen', alpha=0.05, legend=False) # Ref
         ax = sb.scatterplot(x=al_obj.T.X, y=al_obj.T.Y, color = 'midnightblue', alpha=0.05, legend=False) #'Query
-        al_obj.plot_mean_trends()
+        al_obj.S.plot_mean_trend(color='forestgreen', linewidth=linewidth)
+        al_obj.T.plot_mean_trend(color='midnightblue', linewidth=linewidth)
         plt.title(al_obj.gene)
 
         # remove frame

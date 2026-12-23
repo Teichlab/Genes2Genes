@@ -216,10 +216,10 @@ class SummaryTimeSeries:
         self.Y = np.asarray([np.asarray(x) for x in self.data_bins]).flatten() 
         self.X = np.asarray([np.repeat(t,50) for t in self.time_points]).flatten() 
         
-    def plot_mean_trend(self, color='midnightblue'):
-        sb.lineplot(x= self.time_points, y=self.mean_trend, color=color, linewidth=4) 
+    def plot_mean_trend(self, color='midnightblue', linewidth=4):
+        sb.lineplot(x= self.time_points, y=self.mean_trend, color=color, linewidth=linewidth)
         
-    def plot_std_trend(self, color='midnightblue'):
-        sb.lineplot(x= self.time_points, y=self.std_trend, color=color, linewidth=4) 
+    def plot_std_trend(self, color='midnightblue', linewidth=4):
+        sb.lineplot(x= self.time_points, y=self.std_trend, color=color, linewidth=linewidth)
     
     
