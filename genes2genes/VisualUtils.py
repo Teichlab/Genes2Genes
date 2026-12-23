@@ -187,7 +187,7 @@ def plotTimeSeriesExpression(gene, aligner, data="query", alpha=0.7, size=20):
         plt.xlabel('Pseudotime')
         plt.ylabel('Gene expression')
 
-def plotTimeSeriesAlignment(gene, aligner, show_xlab=False, linewidth=4):
+def plotTimeSeriesAlignment(gene, aligner, show_xticks=False, xticks_rot=0, linewidth=4):
 
         al_obj = aligner.results_map[gene]
         ax = sb.scatterplot(x=al_obj.S.X, y=al_obj.S.Y, color = 'forestgreen', alpha=0.05, legend=False) # Ref
@@ -203,12 +203,13 @@ def plotTimeSeriesAlignment(gene, aligner, show_xlab=False, linewidth=4):
         # remove y axes
         ax.set(yticks=[], yticklabels=[], ylabel=None)
 
-        if(show_xlab is False):
+        if(show_xticks is False):
             ax.set(xticks=[], xticklabels=[], xlabel=None)
         else:
             position = list(np.unique(al_obj.S.X))
             xvals = np.arange(1, len(position)+1).tolist()
             plt.xticks(position, xvals)
+            plt.xticks(rotation=xticks_rot)
             plt.xlabel('Bins')
 
         for i in range(al_obj.matched_region_DE_info.shape[0]):
@@ -217,6 +218,7 @@ def plotTimeSeriesAlignment(gene, aligner, show_xlab=False, linewidth=4):
             x_vals = [al_obj.matched_region_DE_info.iloc[i]['ref_pseudotime'],al_obj.matched_region_DE_info.iloc[i]['query_pseudotime']] 
             y_vals = [al_obj.S.mean_trend[S_timebin ], al_obj.T.mean_trend[T_timebin]] 
             plt.plot(x_vals, y_vals, color='black', linestyle='dashed', linewidth=1.5)
+
 
 def plot_alignmentSim_vs_l2fc(x, dot_size=100, dot_alpha=0.6):
     ax=sb.scatterplot(x=x['l2fc'], y=x['alignment_similarity_percentage']*100, s=dot_size, alpha=dot_alpha,
