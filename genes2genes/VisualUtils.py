@@ -5,6 +5,7 @@ import matplotlib
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 import matplotlib.patches as mpatches
+import matplotlib.ticker as ticker
 import regex
 
 from mpl_toolkits.axes_grid1.axes_divider import make_axes_locatable
@@ -150,38 +151,67 @@ def get_matched_time_points(alignment_str):
         return matched_points_S, matched_points_T
     
 
-def plotTimeSeries(gene, aligner, plot_cells = False, plot_mean_trend= False, FIGSIZE=(15,3)):
+def plotTimeSeries(gene, aligner, FIGSIZE=(15,3)):
     
         al_obj = aligner.results_map[gene]
         plt.subplots(1,3,figsize=(FIGSIZE[0], FIGSIZE[1]))
         plt.subplot(1,3,1)
-        plotTimeSeriesAlignment(gene, aligner) 
+        plotTimeSeriesAlignment(gene, aligner)
+
         plt.subplot(1,3,2)
+        plotTimeSeriesExpression(gene, aligner, data="query")
+
+        plt.subplot(1,3,3)
+        plotTimeSeriesExpression(gene, aligner, data="ref")
+
+def plotTimeSeriesExpression(gene, aligner, data="query", alpha=0.7, size=20):
+
+        al_obj = aligner.results_map[gene]
+
+        # calculate the appropriate extension of lower and upper limits of Y-axis
         max_val = np.max([np.max(np.asarray(aligner.ref_mat[al_obj.gene])), np.max(np.asarray(aligner.query_mat[al_obj.gene]))])
         min_val = np.min([np.min(np.asarray(aligner.ref_mat[al_obj.gene])), np.min(np.asarray(aligner.query_mat[al_obj.gene]))])
-        g = sb.scatterplot(x=aligner.query_time, y=np.asarray(aligner.query_mat[al_obj.gene]), alpha=0.7, color = 'midnightblue', legend=False,linewidth=0.3, s=20)  
-        plt.title('Query')
-        plt.ylim([min_val-0.5,max_val+0.5])
-        plt.xlabel('Pseudotime')
-        plt.ylabel('Gene expression')
-        plt.subplot(1,3,3)
-        g = sb.scatterplot(x=aligner.ref_time, y=np.asarray(aligner.ref_mat[al_obj.gene]), color = 'forestgreen', alpha=0.7, legend=False,linewidth=0.3,s=20 ) 
-        plt.title('Reference')
-        plt.ylim([min_val-0.5,max_val+0.5])
+        locator = ticker.AutoLocator()
+        breaks = locator.tick_values(min_val, max_val)
+        ext = (breaks[1] - breaks[0])/2 # half of the ticker interval
+
+        if(data is "query"):
+            ax = sb.scatterplot(x=aligner.query_time, y=np.asarray(aligner.query_mat[al_obj.gene]),
+                                color = 'midnightblue', alpha=alpha, legend=False, linewidth=0.3, s=size)
+            plt.title('Query')
+        else:
+            ax = sb.scatterplot(x=aligner.ref_time, y=np.asarray(aligner.ref_mat[al_obj.gene]),
+                                color = 'forestgreen', alpha=alpha, legend=False, linewidth=0.3, s=size)
+            plt.title('Reference')
+        plt.ylim([min_val-ext, max_val+ext])
         plt.xlabel('Pseudotime')
         plt.ylabel('Gene expression')
 
-def plotTimeSeriesAlignment(gene, aligner):  
-    
+def plotTimeSeriesAlignment(gene, aligner, show_xticks=False, xticks_rot=0, linewidth=4):
+
         al_obj = aligner.results_map[gene]
-        sb.scatterplot(x=al_obj.S.X, y=al_obj.S.Y, color = 'forestgreen' ,alpha=0.05, legend=False)#, label='Ref') 
-        sb.scatterplot(x=al_obj.T.X, y=al_obj.T.Y, color = 'midnightblue' ,alpha=0.05, legend=False)#, label ='Query') 
-        al_obj.plot_mean_trends() 
+        ax = sb.scatterplot(x=al_obj.S.X, y=al_obj.S.Y, color = 'forestgreen', alpha=0.05, legend=False) # Ref
+        ax = sb.scatterplot(x=al_obj.T.X, y=al_obj.T.Y, color = 'midnightblue', alpha=0.05, legend=False) #'Query
+        al_obj.S.plot_mean_trend(color='forestgreen', linewidth=linewidth)
+        al_obj.T.plot_mean_trend(color='midnightblue', linewidth=linewidth)
         plt.title(al_obj.gene)
-        plt.xlabel('Pseudotime')
-        plt.ylabel('Gene expression')
-        plt.axis('off')
-        
+
+        # remove frame
+        for spine in plt.gca().spines.values():
+            spine.set_visible(False)
+
+        # remove y axes
+        ax.set(yticks=[], yticklabels=[], ylabel=None)
+
+        if(show_xticks is False):
+            ax.set(xticks=[], xticklabels=[], xlabel=None)
+        else:
+            position = list(np.unique(al_obj.S.X))
+            xvals = np.arange(1, len(position)+1).tolist()
+            plt.xticks(position, xvals)
+            plt.xticks(rotation=xticks_rot)
+            plt.xlabel('Bins')
+
         for i in range(al_obj.matched_region_DE_info.shape[0]):
             S_timebin = int(al_obj.matched_region_DE_info.iloc[i]['ref_bin'])
             T_timebin = int(al_obj.matched_region_DE_info.iloc[i]['query_bin']) 
@@ -380,7 +410,7 @@ def plot_any_legend(text2color_map):
 def show_gene_alignment(gene, aligner,  adata_ref, adata_query, annotation_colname, cmap=None, annotation_title='cell type compositions'):
     visualize_gene_alignment(aligner.results_map[gene].alignment_str,  adata_ref, adata_query, annotation_colname, cmap=cmap,
                              annotation_title=annotation_title)
-    plotTimeSeries(gene, aligner, plot_cells=True)
+    plotTimeSeries(gene, aligner)
     aligner.results_map[gene].alignment_str
     print(color_al_str(aligner.results_map[gene].alignment_str)) 
     print('Optimal alignment cost:', round(aligner.results_map[gene].fwd_DP.opt_cost,3),'nits')
