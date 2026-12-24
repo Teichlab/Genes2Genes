@@ -24,10 +24,17 @@ from . import Utils
 __version__ = 'v0.2.0'
 
 class hcolors:
-    MATCH = '\033[92m'
-    INSERT = '\033[91m'
-    DELETE = '\033[91m'
-    STOP = '\033[0m'    
+
+    """
+    Define ANSI colour codes for different states,
+    with a colorblind safe colour (blue) on MATCH states.
+    """
+
+    MATCH = '\033[92m'  # Green
+    MBLUE = '\033[94m'  # Blue
+    INSERT = '\033[91m' # Red
+    DELETE = '\033[91m' # Red
+    STOP = '\033[0m'    # Reset
 
     
 class AligmentObj:
@@ -493,17 +500,20 @@ class RefQueryAligner:
         return df
         
         
-    def get_aggregate_alignment(self, FIGSIZE=(7,7)):
+    def get_aggregate_alignment(self, cbs=False, FIGSIZE=(7,7)):
         average_alignment, alignment_path =  ClusterUtils.get_cluster_average_alignments(self, self.gene_list)
         mat = ClusterUtils.get_pairwise_match_count_mat(self, self.gene_list)
         similarity = np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2)
-        print('Average alignment: ' + VisualUtils.color_al_str(average_alignment), '(cell-level) with ' + str(similarity) +
-              '% similarity [\x1b[92mM\x1b[0m|\x1b[92mW\x1b[0m|\x1b[92mV\x1b[0m]')
+        if(cbs is True):
+            matched = " [" + hcolors.MBLUE + "M" + hcolors.STOP + "|" + hcolors.MBLUE + "W" + hcolors.STOP + "|" + hcolors.MBLUE + "V" + hcolors.STOP + "]"
+        else:
+            matched = " [" + hcolors.MATCH + "M" + hcolors.STOP + "|" + hcolors.MATCH + "W" + hcolors.STOP + "|" + hcolors.MATCH + "V" + hcolors.STOP + "]"
+        print('Average alignment: ' + VisualUtils.color_al_str(average_alignment, cbs=cbs), '(cell-level) with ' + str(similarity) + matched)
         self.average_alignment = average_alignment
         VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat, title='Matched gene counts',
                                                         FIGSIZE=(FIGSIZE[0], FIGSIZE[1]))
         
-    def get_aggregate_alignment_for_subset(self, gene_subset, subset_name=None, FIGSIZE=(7,7)):
+    def get_aggregate_alignment_for_subset(self, gene_subset, subset_name=None, cbs=False, FIGSIZE=(7,7)):
         average_alignment, alignment_path =  ClusterUtils.get_cluster_average_alignments(self, gene_subset)
         mat = ClusterUtils.get_pairwise_match_count_mat(self, gene_subset)
         similarity = np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2)
@@ -514,16 +524,20 @@ class RefQueryAligner:
             title='Matched gene counts ('+subset_name+')'
             print('On subset:', subset_name)
 
-        print('Average alignment: ' + VisualUtils.color_al_str(average_alignment), '(cell-level) with ' + str(similarity) +
-              '% similarity [\x1b[92mM\x1b[0m|\x1b[92mW\x1b[0m|\x1b[92mV\x1b[0m]')
+        if(cbs is True):
+            matched = " [" + hcolors.MBLUE + "M" + hcolors.STOP + "|" + hcolors.MBLUE + "W" + hcolors.STOP + "|" + hcolors.MBLUE + "V" + hcolors.STOP + "]"
+        else:
+            matched = " [" + hcolors.MATCH + "M" + hcolors.STOP + "|" + hcolors.MATCH + "W" + hcolors.STOP + "|" + hcolors.MATCH + "V" + hcolors.STOP + "]"
+
+        print('Average alignment: ' + VisualUtils.color_al_str(average_alignment, cbs=cbs), '(cell-level) with ' + str(similarity) + matched)
         VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat, title=title,
                                                         FIGSIZE=(FIGSIZE[0], FIGSIZE[1]))
    
-    def show_cluster_alignment_strings(self,cluster_id):
+    def show_cluster_alignment_strings(self, cluster_id, cbs=False):
         for i in range(len(self.cluster_ids)):
             if(self.cluster_ids[i]==cluster_id):
                 genename = self.results[i].gene
-                print(genename, ':', VisualUtils.color_al_str(self.results[i].alignment_str))
+                print(genename, ':', VisualUtils.color_al_str(self.results[i].alignment_str, cbs=cbs))
                 self.results[i].cluster_id = cluster_id
                 
     def get_cluster_alignment_objects(self, cluster_id):

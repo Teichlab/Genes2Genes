@@ -230,14 +230,13 @@ def get_significant_pathways_for_clusters(aligner, PVAL_THRESHOLD=0.01):
     return results
 
 
-def print_cluster_average_alignments(aligner):
-    
+def print_cluster_average_alignments(aligner, cbs=False):
+
     aligner.gene_clusters_average_alignments = {}
     for i in range(len(aligner.gene_clusters)):
         average_alignment, avg_path =  get_cluster_average_alignments(aligner, aligner.gene_clusters[i] )
-        print('cluster: ', i, VisualUtils.color_al_str(average_alignment), '(',len(aligner.gene_clusters[i]), 'genes)')
+        print('cluster: ', i, VisualUtils.color_al_str(average_alignment, cbs=cbs), '(',len(aligner.gene_clusters[i]), 'genes)')
         aligner.gene_clusters_average_alignments[i] = average_alignment
-
 
 
 # G2G Version 1 ---- PREVIOUS CLUSTERING UTILS
