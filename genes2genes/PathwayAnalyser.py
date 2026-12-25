@@ -7,6 +7,7 @@ from tqdm import tqdm
 from tabulate import tabulate
 import blitzgsea as blitz
 
+from . import Main
 from . import ClusterUtils
 from . import VisualUtils
 
@@ -85,7 +86,7 @@ def run_cluster_overrepresentation_analysis(aligner):
     print(tabulate(results,  headers=['cluster_id','n_genes', 'Cluster genes', 'Pathways','Pathway genes','Source'],tablefmt="grid",maxcolwidths=[3, 3, 3,30,40,40,10])) 
 
 
-def get_pathway_alignment_stat(aligner, GENE_LIST, pathway_name, cluster=False, centering=False, FIGSIZE_path=(7,7), FIGSIZE_trend=(7,7)):
+def get_pathway_alignment_stat(aligner, GENE_LIST, pathway_name, cluster=False, centering=False, cbs=False, FIGSIZE_path=(7,7), FIGSIZE_trend=(7,7)):
     
     print('Gene set: ======= ', pathway_name)
     perct_A = []
@@ -103,8 +104,11 @@ def get_pathway_alignment_stat(aligner, GENE_LIST, pathway_name, cluster=False, 
     average_alignment, alignment_path =  ClusterUtils.get_cluster_average_alignments(aligner, GENE_LIST)
     mat = ClusterUtils.get_pairwise_match_count_mat(aligner,GENE_LIST)
     similarity = np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2)
-    print('Average alignment: ' + VisualUtils.color_al_str(average_alignment), '(cell-level) with ' + str(similarity) +
-          '% similarity [\x1b[92mM\x1b[0m|\x1b[92mW\x1b[0m|\x1b[92mV\x1b[0m]')
+    if(cbs is True):
+        matched = " [" + Main.hcolors.MBLUE + "M" + Main.hcolors.STOP + "|" + Main.hcolors.MBLUE + "W" + Main.hcolors.STOP + "|" + Main.hcolors.MBLUE + "V" + Main.hcolors.STOP + "]"
+    else:
+        matched = " [" + Main.hcolors.MATCH + "M" + Main.hcolors.STOP + "|" + Main.hcolors.MATCH + "W" + Main.hcolors.STOP + "|" + Main.hcolors.MATCH + "V" + Main.hcolors.STOP + "]"
+    print('Average alignment: ' + VisualUtils.color_al_str(average_alignment, cbs=cbs), '(cell-level) with ' + str(similarity) + matched)
     print('- Plotting average alignment path')
     VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat, FIGSIZE=FIGSIZE_path)
     VisualUtils.plot_mean_trend_heatmaps(aligner,GENE_LIST, pathway_name, cluster=cluster, centering=centering, FIGSIZE=FIGSIZE_trend)

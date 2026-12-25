@@ -359,7 +359,7 @@ def resolve(regions):
         x = list(regions[i]); x[1] = x[1]-1; regions[i] = x
     return regions
 
-def color_al_str(alignment_str):
+def color_al_str(alignment_str, cbs=False):
         
         D_regions = [(m.start(0), m.end(0)) for m in regex.finditer("D+", alignment_str)]
         I_regions = [(m.start(0), m.end(0)) for m in regex.finditer("I+", alignment_str)]
@@ -376,16 +376,25 @@ def color_al_str(alignment_str):
             if(alignment_str[c]=='M'):
                 step = (M_regions[m_id][1] - M_regions[m_id][0] + 1)
                 i = i + step; j = j + step; m_id = m_id + 1
-                colored_string += (Main.hcolors.MATCH + "M"*(step) + Main.hcolors.STOP)
+                if(cbs is True):
+                    colored_string += (Main.hcolors.MBLUE + "M"*(step) + Main.hcolors.STOP)
+                else:
+                    colored_string += (Main.hcolors.MATCH + "M"*(step) + Main.hcolors.STOP)
                 # process W,V separately 
             if(alignment_str[c]=='V'):
                 step = (V_regions[v_id][1] - V_regions[v_id][0] + 1)
                 i = i + step; v_id = v_id + 1
-                colored_string += (Main.hcolors.MATCH + "V"*(step) + Main.hcolors.STOP)
+                if(cbs is True):
+                    colored_string += (Main.hcolors.MBLUE + "V"*(step) + Main.hcolors.STOP)
+                else:
+                    colored_string += (Main.hcolors.MATCH + "V"*(step) + Main.hcolors.STOP)
             if(alignment_str[c]=='W'):
                 step = (W_regions[w_id][1] - W_regions[w_id][0] + 1)
                 j = j + step; w_id = w_id + 1
-                colored_string += (Main.hcolors.MATCH + "W"*(step) + Main.hcolors.STOP)
+                if(cbs is True):
+                    colored_string += (Main.hcolors.MBLUE + "W"*(step) + Main.hcolors.STOP)
+                else:
+                    colored_string += (Main.hcolors.MATCH + "W"*(step) + Main.hcolors.STOP)
             if(alignment_str[c]=='I'):
                 step = (I_regions[i_id][1] - I_regions[i_id][0] + 1)
                 i = i + step; i_id = i_id + 1
@@ -407,12 +416,13 @@ def plot_any_legend(text2color_map):
     ax.legend(handles=legend_patches, loc='center')
     ax.axis('off'); ax.set_xticks([]); ax.set_yticks([]); 
 
-def show_gene_alignment(gene, aligner,  adata_ref, adata_query, annotation_colname, cmap=None, annotation_title='cell type compositions'):
+def show_gene_alignment(gene, aligner,  adata_ref, adata_query, annotation_colname, cmap=None, cbs=False,
+                        annotation_title='cell type compositions'):
     visualize_gene_alignment(aligner.results_map[gene].alignment_str,  adata_ref, adata_query, annotation_colname, cmap=cmap,
                              annotation_title=annotation_title)
     plotTimeSeries(gene, aligner)
     aligner.results_map[gene].alignment_str
-    print(color_al_str(aligner.results_map[gene].alignment_str)) 
+    print(color_al_str(aligner.results_map[gene].alignment_str, cbs=cbs))
     print('Optimal alignment cost:', round(aligner.results_map[gene].fwd_DP.opt_cost,3),'nits')
     print('Alignment similarity percentage:', aligner.results_map[gene].match_percentage,'%' )
 
