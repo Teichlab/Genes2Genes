@@ -408,6 +408,46 @@ def color_al_str(alignment_str, cbs=False):
         return colored_string
 
 
+def plot_alignment_str(
+        alignment_str,
+        cbs: bool = False,
+    ) -> None:
+    """
+    Plot alignment string as a one-row heatmap
+
+    Parameters
+    ----------
+    alignment_str : str
+        A G2G alignment string
+
+    cbs : bool, default=False
+        Whether to use colorblind safe colours.
+        If True, and matched states are coloured in blue (instead of green) and mismatches in red.
+
+    Returns
+    ----------
+    None
+    """
+    data = []
+    for i in list(alignment_str):
+        if i in ['M','W','V']:
+            data.append(1)
+        else:
+            data.append(-1)
+    data = np.array(data)
+
+    if(cbs is True):
+        # rdbu
+        cmap = sb.diverging_palette(10, 240, as_cmap=True)
+    else:
+        # rdgn
+        cmap = sb.diverging_palette(10, 133, as_cmap=True)
+
+    sb.heatmap(data=data.reshape(1, -1), cmap=cmap, vmin=-1, vmax=1, center=0,
+               annot=np.array(list(alignment_str)).reshape(1, -1),
+               fmt='', cbar=False, square=True, xticklabels=[], yticklabels=[])
+
+
 def plot_any_legend(text2color_map):
     legend_labels= list(text2color_map.keys())
     color_list = list(text2color_map.values())
