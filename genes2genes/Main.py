@@ -24,10 +24,17 @@ from . import Utils
 __version__ = 'v0.2.0'
 
 class hcolors:
-    MATCH = '\033[92m'
-    INSERT = '\033[91m'
-    DELETE = '\033[91m'
-    STOP = '\033[0m'    
+
+    """
+    Define ANSI colour codes for different states,
+    with a colorblind safe colour (blue) on MATCH states.
+    """
+
+    MATCH = '\033[92m'  # Green
+    MBLUE = '\033[94m'  # Blue
+    INSERT = '\033[91m' # Red
+    DELETE = '\033[91m' # Red
+    STOP = '\033[0m'    # Reset
 
     
 class AligmentObj:
@@ -226,15 +233,16 @@ class RefQueryAligner:
         self.adata_ref = adata_ref[:, gene_list] 
         self.adata_query = adata_query[:, gene_list]
         
-        if(isinstance(adata_ref.X, scipy.sparse.csr.csr_matrix) 
-           or isinstance(adata_ref.X,anndata._core.views.SparseCSCView)
-           or isinstance(adata_ref.X,scipy.sparse.csc.csc_matrix)):
+        # SparseCSCView removed in anndata v0.11.0
+        if(isinstance(adata_ref.X, anndata._core.views.SparseCSCMatrixView)
+           or isinstance(adata_ref.X, scipy.sparse.csr.csr_matrix)
+           or isinstance(adata_ref.X, scipy.sparse.csc.csc_matrix)):
             ref_mat = pd.DataFrame(adata_ref.X.todense()) 
         else:
             ref_mat = pd.DataFrame(adata_ref.X) 
-        if(isinstance(adata_query.X, scipy.sparse.csr.csr_matrix) 
-           or isinstance(adata_query.X,anndata._core.views.SparseCSCView)
-           or isinstance(adata_query.X,scipy.sparse.csc.csc_matrix)):
+        if(isinstance(adata_query.X, anndata._core.views.SparseCSCMatrixView)
+           or isinstance(adata_query.X, scipy.sparse.csr.csr_matrix)
+           or isinstance(adata_query.X, scipy.sparse.csc.csc_matrix)):
             query_mat = pd.DataFrame(adata_query.X.todense()) 
         else:
             query_mat = pd.DataFrame(adata_query.X)     
@@ -456,7 +464,7 @@ class RefQueryAligner:
                 
         print('Alignment completed! \u2705')
         
-    def get_stat_df(self):
+    def get_stat_df(self, dot_size=100, dot_alpha=0.6, FIGSIZE=(10,4)):
 
         opt_alignment_costs = [] 
         match_percentages =[] 
@@ -476,43 +484,60 @@ class RefQueryAligner:
         df['abs_l2fc'] = np.abs(df['l2fc']) 
         df = df.sort_values(['alignment_similarity_percentage','abs_l2fc'],ascending=[True, False])
         
-        plt.subplots(1,2,figsize=(10,4))
+        plt.subplots(1,2,figsize=(FIGSIZE[0], FIGSIZE[1]))
         plt.subplot(1,2,1)
-        print('Mean alignment similarity percentage (matched %): ')
-        print(round(np.mean(df['alignment_similarity_percentage']),4)*100,'%' )
+        print('Mean alignment similarity percentage (matched %): ',
+              round(np.mean(df['alignment_similarity_percentage']),4)*100,'%' )
         temp = np.asarray([x*100 for x in df['alignment_similarity_percentage']]) 
-        p = sb.kdeplot(temp, fill=True,label='Alignment Similarity %')
-        plt.xlabel('Alignment Similarity Percentage')
+        p = sb.kdeplot(temp, linewidth=1.5, fill=True, label='Alignment Similarity %')
         plt.xlim([0,100])
-        p.set_yticklabels(p.get_yticks(), size = 12)
-        p.set_xticklabels(p.get_xticks(), size = 12)
-        plt.xlabel('Alignment similarity percentage', fontsize='12')
-        plt.ylabel('Density', fontsize='12')
+        plt.xlabel('Alignment similarity percentage')
+        plt.ylabel('Density')
 
         plt.subplot(1,2,2)
-        VisualUtils.plot_alignmentSim_vs_optCost(df)
+        VisualUtils.plot_alignmentSim_vs_optCost(df, dot_size=dot_size, dot_alpha=dot_alpha)
         
         return df
         
         
-    def get_aggregate_alignment(self):
+    def get_aggregate_alignment(self, cbs=False, FIGSIZE=(7,7)):
         average_alignment, alignment_path =  ClusterUtils.get_cluster_average_alignments(self, self.gene_list)
-        mat = ClusterUtils.get_pairwise_match_count_mat(self, self.gene_list )
-        print('Average Alignment: ', VisualUtils.color_al_str(average_alignment), '(cell-level)')
-        print( '% similarity:', np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2) )
+        mat = ClusterUtils.get_pairwise_match_count_mat(self, self.gene_list)
+        similarity = np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2)
+        if(cbs is True):
+            matched = " [" + hcolors.MBLUE + "M" + hcolors.STOP + "|" + hcolors.MBLUE + "W" + hcolors.STOP + "|" + hcolors.MBLUE + "V" + hcolors.STOP + "]"
+        else:
+            matched = " [" + hcolors.MATCH + "M" + hcolors.STOP + "|" + hcolors.MATCH + "W" + hcolors.STOP + "|" + hcolors.MATCH + "V" + hcolors.STOP + "]"
+        print('Average alignment: ' + VisualUtils.color_al_str(average_alignment, cbs=cbs), '(cell-level) with ' + str(similarity) + matched)
         self.average_alignment = average_alignment
-        VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat)
+        VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat, title='Matched gene counts',
+                                                        FIGSIZE=(FIGSIZE[0], FIGSIZE[1]))
         
-    def get_aggregate_alignment_for_subset(self, gene_subset):
+    def get_aggregate_alignment_for_subset(self, gene_subset, subset_name=None, cbs=False, FIGSIZE=(7,7)):
         average_alignment, alignment_path =  ClusterUtils.get_cluster_average_alignments(self, gene_subset)
-        mat = ClusterUtils.get_pairwise_match_count_mat(self, gene_subset )
-        print('Average Alignment: ', VisualUtils.color_al_str(average_alignment), '(cell-level)')
-        VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat)
+        mat = ClusterUtils.get_pairwise_match_count_mat(self, gene_subset)
+        similarity = np.round(len(regex.findall("M|W|V",average_alignment))*100/len(average_alignment),2)
+
+        if(subset_name is None):
+            title='Matched gene counts'
+        else:
+            title='Matched gene counts ('+subset_name+')'
+            print('On subset:', subset_name)
+
+        if(cbs is True):
+            matched = " [" + hcolors.MBLUE + "M" + hcolors.STOP + "|" + hcolors.MBLUE + "W" + hcolors.STOP + "|" + hcolors.MBLUE + "V" + hcolors.STOP + "]"
+        else:
+            matched = " [" + hcolors.MATCH + "M" + hcolors.STOP + "|" + hcolors.MATCH + "W" + hcolors.STOP + "|" + hcolors.MATCH + "V" + hcolors.STOP + "]"
+
+        print('Average alignment: ' + VisualUtils.color_al_str(average_alignment, cbs=cbs), '(cell-level) with ' + str(similarity) + matched)
+        VisualUtils.plot_alignment_path_on_given_matrix(paths = [alignment_path], mat=mat, title=title,
+                                                        FIGSIZE=(FIGSIZE[0], FIGSIZE[1]))
    
-    def show_cluster_alignment_strings(self,cluster_id):
+    def show_cluster_alignment_strings(self, cluster_id, cbs=False):
         for i in range(len(self.cluster_ids)):
             if(self.cluster_ids[i]==cluster_id):
-                print(VisualUtils.color_al_str(self.results[i].alignment_str))
+                genename = self.results[i].gene
+                print(genename, ':', VisualUtils.color_al_str(self.results[i].alignment_str, cbs=cbs))
                 self.results[i].cluster_id = cluster_id
                 
     def get_cluster_alignment_objects(self, cluster_id):

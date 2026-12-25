@@ -38,7 +38,7 @@ def compute_hamming_dist_matrix(set_of_strings):
     return E
 
 def run_agglomerative_clustering(E, gene_list, DIST_THRESHOLD, linkage = "average"):
-    model = sklearn.cluster.AgglomerativeClustering(n_clusters=None, affinity='precomputed', linkage=linkage, distance_threshold = DIST_THRESHOLD) 
+    model = sklearn.cluster.AgglomerativeClustering(n_clusters=None, metric='precomputed', linkage=linkage, distance_threshold = DIST_THRESHOLD)
     model.fit(E)
     
     cluster_map = {}
@@ -124,7 +124,6 @@ def run_clustering(aligner, metric,DIST_THRESHOLD=0.2, experiment_mode=False):
             n_small_clusters.append(n_small_cluster)
             eval_dists.append(D_THRESH)
         print('-- Cluster diagnostic plots')
-        plt.rcParams.update({'font.size': 14})
         plt.subplots(1,3,figsize=(10,5))
         plt.subplot(1,3,1)
         sb.lineplot(x=eval_dists, y=scores, color = 'blue', marker='o') 
@@ -147,7 +146,8 @@ def run_clustering(aligner, metric,DIST_THRESHOLD=0.2, experiment_mode=False):
     else:
         print('run agglomerative clustering | distance threshold =', np.round(DIST_THRESHOLD,2) )
         gene_clusters, cluster_ids, silhouette_score, silhouette_score_samples, n_small_cluster  = run_agglomerative_clustering(E, aligner.gene_list, DIST_THRESHOLD)
-        print('silhouette_score: ', silhouette_score)
+        print('Silhouette score: ', silhouette_score)
+        print('Number of clusters:', len(gene_clusters))
         aligner.cluster_ids = cluster_ids
         aligner.gene_clusters = gene_clusters 
         aligner.DistMat = pd.DataFrame(E)
@@ -161,7 +161,7 @@ def run_clustering(aligner, metric,DIST_THRESHOLD=0.2, experiment_mode=False):
         
 
 # plotting function of all gene alignment paths grouped by clusters
-def visualise_clusters(aligner, n_cols = 5, figsize= (10,6)): 
+def visualise_clusters(aligner, n_cols = 5, FIGSIZE = None):
     
         print('Cluster ID | Number of genes in the cluster')
     
@@ -170,11 +170,19 @@ def visualise_clusters(aligner, n_cols = 5, figsize= (10,6)):
         cluster_map = aligner.gene_clusters
         n_clusters = len(cluster_map.keys())
 
+        # make sure n_cols is not larger than n_clusters
+        if(n_cols > n_clusters):
+            n_cols = n_clusters
+
         S_len = alignments[0].fwd_DP.S_len
         T_len = alignments[0].fwd_DP.T_len 
         unique_cluster_ids = cluster_map.keys() #np.unique(cluster_ids)
-        n_rows = int(np.ceil(n_clusters/n_cols)) 
-        fig, axs = plt.subplots(n_rows,n_cols, figsize = (12,n_rows*3)) # custom -- only for 20 clusters -- TODO change later
+        n_rows = int(np.ceil(n_clusters/n_cols))
+
+        if(FIGSIZE is None):
+            FIGSIZE = (12, n_rows*3)
+
+        fig, axs = plt.subplots(n_rows, n_cols, figsize = (FIGSIZE[0], FIGSIZE[1]))
         axs = axs.flatten() 
         i = 0; k=1
 
@@ -222,14 +230,13 @@ def get_significant_pathways_for_clusters(aligner, PVAL_THRESHOLD=0.01):
     return results
 
 
-def print_cluster_average_alignments(aligner):
-    
+def print_cluster_average_alignments(aligner, cbs=False):
+
     aligner.gene_clusters_average_alignments = {}
     for i in range(len(aligner.gene_clusters)):
         average_alignment, avg_path =  get_cluster_average_alignments(aligner, aligner.gene_clusters[i] )
-        print('cluster: ', i, VisualUtils.color_al_str(average_alignment), '(',len(aligner.gene_clusters[i]), 'genes)')
+        print('cluster: ', i, VisualUtils.color_al_str(average_alignment, cbs=cbs), '(',len(aligner.gene_clusters[i]), 'genes)')
         aligner.gene_clusters_average_alignments[i] = average_alignment
-
 
 
 # G2G Version 1 ---- PREVIOUS CLUSTERING UTILS
@@ -297,7 +304,7 @@ def run_hierarchical_clustering_with_one_hot_encoding(aligner,DIST_THRESHOLD=25)
         E.append(list(np.asarray(encoding).flatten())) 
     E = pd.DataFrame(E)
 
-    model = AgglomerativeClustering(n_clusters=None, affinity='euclidean', linkage='ward',distance_threshold = DIST_THRESHOLD)
+    model = AgglomerativeClustering(n_clusters=None, metric='euclidean', linkage='ward',distance_threshold = DIST_THRESHOLD)
     model.fit(E)
     cluster_ids = model.labels_
     
@@ -342,7 +349,7 @@ def run_hierarchical_clustering_with_int_encoding_scheme(aligner,DIST_THRESHOLD=
             elif(al_state=='I'):
                 E[i,j] = codes[4]
     E = pd.DataFrame(E)
-    model = AgglomerativeClustering(n_clusters=None, affinity='euclidean', linkage='ward',distance_threshold = DIST_THRESHOLD)
+    model = AgglomerativeClustering(n_clusters=None, metric='euclidean', linkage='ward',distance_threshold = DIST_THRESHOLD)
     model.fit(E)
     cluster_ids = model.labels_
     
@@ -390,7 +397,7 @@ def run_hierarchical_clustering_with_binary_encode_alignment_path_euclidean(alig
         E.append(list(np.asarray(encoding).flatten())) 
     E = pd.DataFrame(E)
 
-    model = AgglomerativeClustering(n_clusters=None, affinity='euclidean', linkage='ward',distance_threshold = DIST_THRESHOLD)
+    model = AgglomerativeClustering(n_clusters=None, metric='euclidean', linkage='ward',distance_threshold = DIST_THRESHOLD)
     model.fit(E)
     cluster_ids = model.labels_
     
@@ -416,8 +423,8 @@ def run_hierarchical_clustering_with_binary_encode_alignment_path_hamming(aligne
         al_binary_encodings.append(binary_encode_alignment_path(a.alignment_str))
     E = distance.cdist(al_binary_encodings, al_binary_encodings, 'hamming')
 
-    model = AgglomerativeClustering(n_clusters=None, affinity='precomputed', linkage='average',distance_threshold = DIST_THRESHOLD)
-    #model = AgglomerativeClustering(n_clusters=None, affinity='euclidean', linkage='ward',distance_threshold = DIST_THRESHOLD)
+    model = AgglomerativeClustering(n_clusters=None, metric='precomputed', linkage='average',distance_threshold = DIST_THRESHOLD)
+    #model = AgglomerativeClustering(n_clusters=None, metric='euclidean', linkage='ward',distance_threshold = DIST_THRESHOLD)
     model.fit(E)
     cluster_ids = model.labels_
     print('run')
